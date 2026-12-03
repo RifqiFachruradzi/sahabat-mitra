@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sahabat Mitra — Account Receivable Management System (ARMS)
 
-## Getting Started
+Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Deal Customer → Penawaran → Cost Structure → Kontrak → Deploy Unit & Driver → Other Cost → Invoice → Retur → Pembayaran → Pelunasan & Clear AR**, lengkap dengan **Aging AR**, **cadangan PSAK 71 (ECL)**, **Dashboard**, dan analisa **Segmen / Bisnis Area**.
 
-First, run the development server:
+## Teknologi
+
+| Lapisan | Pilihan |
+|---|---|
+| Framework | Next.js 15 (App Router) + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 |
+| Ikon | Lucide (icon set SVG, tanpa emoji) |
+| Animasi | anime.js (transisi halaman, counter KPI, modal, tabel, progress bar) |
+| Grafik | Recharts (palet tervalidasi aman buta warna) |
+| State | Zustand + persist (localStorage) |
+
+## Modul
+
+- **Dashboard** — total piutang, overdue, DSO, penerimaan, ECL, utilisasi unit, pipeline, grafik penagihan vs penerimaan, umur piutang, top debitur.
+- **Master Data Customer** — input, approve, **reject** & **block / unblock** dengan alasan & riwayat; termin **jatuh tempo** (NET hari) & credit limit.
+- **Segmen / Bisnis Area**, **Unit**, **Driver** (masa berlaku SIM, penugasan).
+- **Deal** (pipeline board) → **Penawaran** (cetak) → **Cost Structure** (margin & harga saran, terapkan ke penawaran) → **Kontrak**.
+- **Deploy Unit & Driver** ke kontrak, penarikan unit, log deployment.
+- **Other Cost** — reimbursable (otomatis masuk invoice) atau internal.
+- **Invoice** — generate bulanan dari kontrak aktif, invoice manual, posting (cek block & credit limit), batal.
+- **Retur / Credit Note** — mengurangi piutang invoice.
+- **Pembayaran** — alokasi FIFO otomatis / manual, unapplied cash, reverse.
+- **Pelunasan & Clear AR** — clearing invoice lunas, write-off selisih kecil & piutang tak tertagih.
+- **Aging AR** — 7 bucket, per tanggal posisi & segmen, drill-down, export CSV.
+- **PSAK 71** — provision matrix (simplified approach), forward-looking adjustment, penilaian individual, usulan & posting jurnal CKPN.
+
+## Menjalankan
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Data demo dimuat otomatis; dapat di-reset atau dikosongkan di menu **Pengaturan**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy ke Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Import repository ini di https://vercel.com/new (framework Next.js terdeteksi otomatis, tanpa konfigurasi tambahan), atau via CLI:
 
-## Learn More
+```bash
+npx vercel --prod
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Catatan: data disimpan di browser (localStorage) per pengguna. Untuk multi-user, hubungkan ke database (mis. Postgres/Supabase) melalui API route.
