@@ -15,7 +15,8 @@ import type {
   Unit,
 } from "./types";
 import { addDays, addMonths, nextNo, todayISO } from "./format";
-import { invoiceTotal } from "./ar";
+import { invoiceTotal, syncCostLines } from "./ar";
+import { defaultAcquisition } from "./vehicle";
 
 function rng(seed: number) {
   return () => {
@@ -165,25 +166,27 @@ export function buildSeed(): DataState {
     };
     quotations.push(q);
     q.items.forEach((it) => {
-      const dep = Math.round(unitTypes.find((u) => u.type === it.unitType)!.bv / 48 / 1000) * 1000;
       const drv = it.withDriver ? 7_200_000 : 0;
-      costStructures.push({
-        id: id("cs-"),
-        no: nextNo("CST", costStructures, qDate),
-        quotationId: q.id,
-        quotationItemId: it.id,
-        date: qDate,
-        marginPct: 15,
-        note: "",
-        lines: [
-          { id: id("cl-"), category: "depresiasi", name: "Depresiasi unit (48 bln)", amount: dep },
-          ...(drv ? [{ id: id("cl-"), category: "driver" as const, name: "Gaji & tunjangan driver", amount: drv }] : []),
-          { id: id("cl-"), category: "maintenance", name: "Servis berkala & ban", amount: 650_000 },
-          { id: id("cl-"), category: "asuransi", name: "Asuransi all risk", amount: Math.round(dep * 0.18 / 1000) * 1000 },
-          { id: id("cl-"), category: "pajak", name: "Pajak STNK & KIR", amount: 250_000 },
-          { id: id("cl-"), category: "overhead", name: "Overhead & GPS tracking", amount: 350_000 },
-        ],
-      });
+      costStructures.push(
+        syncCostLines({
+          id: id("cs-"),
+          no: nextNo("CST", costStructures, qDate),
+          quotationId: q.id,
+          quotationItemId: it.id,
+          date: qDate,
+          marginPct: 15,
+          note: "",
+          acquisition: defaultAcquisition(it.unitType),
+          lines: [
+            { id: id("cl-"), category: "depresiasi", name: "Depresiasi unit", amount: 0 },
+            ...(drv ? [{ id: id("cl-"), category: "driver" as const, name: "Gaji & tunjangan driver", amount: drv }] : []),
+            { id: id("cl-"), category: "maintenance", name: "Servis berkala & ban", amount: 650_000 },
+            { id: id("cl-"), category: "asuransi", name: "Asuransi all risk", amount: 0, pct: 2.5 },
+            { id: id("cl-"), category: "pajak", name: "Pajak STNK & KIR", amount: 250_000 },
+            { id: id("cl-"), category: "overhead", name: "Overhead & GPS tracking", amount: 350_000 },
+          ],
+        }),
+      );
     });
     const k: Contract = {
       id: `ctr-${ci + 1}`,

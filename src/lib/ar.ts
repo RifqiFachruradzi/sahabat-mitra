@@ -1,4 +1,5 @@
 import type {
+  Acquisition,
   BucketKey,
   Contract,
   CostStructure,
@@ -45,6 +46,36 @@ export const invoiceTotal = (inv: Invoice) => invoiceSubtotal(inv) + invoiceTax(
 export const contractMonthly = (c: Contract) =>
   c.items.reduce((s, i) => s + i.qty * i.price, 0);
 export const contractUnits = (c: Contract) => c.items.reduce((s, i) => s + i.qty, 0);
+
+/** Rincian perhitungan harga perolehan kendaraan per unit */
+export function acquisitionCalc(a: Acquisition) {
+  const discount = Math.round((a.price * a.discountPct) / 100);
+  const afterDiscount = a.price - discount;
+  const ppnbm = Math.round((afterDiscount * a.ppnbmPct) / 100);
+  const dpp = afterDiscount + ppnbm;
+  const ppn = Math.round((dpp * a.ppnPct) / 100);
+  const docs = a.basis === "OTR" ? a.docFee : 0;
+  const total = dpp + (a.ppnCapitalized ? ppn : 0) + docs;
+  const residual = Math.round((total * a.residualPct) / 100);
+  const depreciable = total - residual;
+  const life = Math.max(1, a.usefulLifeMonths);
+  const depMonthly = Math.round(depreciable / life / 1000) * 1000;
+  return { discount, afterDiscount, ppnbm, dpp, ppn, docs, total, residual, depreciable, depMonthly, invoiceTotal: dpp + ppn + docs };
+}
+
+/** Sinkronkan baris biaya otomatis (depresiasi & komponen berbasis %) dengan harga perolehan */
+export function syncCostLines(cs: CostStructure): CostStructure {
+  if (!cs.acquisition) return cs;
+  const c = acquisitionCalc(cs.acquisition);
+  return {
+    ...cs,
+    lines: cs.lines.map((l) => {
+      if (l.category === "depresiasi") return { ...l, pct: undefined, amount: c.depMonthly };
+      if (l.pct && l.pct > 0) return { ...l, amount: Math.round((c.total * l.pct) / 100 / 12 / 1000) * 1000 };
+      return l;
+    }),
+  };
+}
 
 export const costTotal = (cs: CostStructure) => cs.lines.reduce((s, l) => s + l.amount, 0);
 export const costPrice = (cs: CostStructure) =>

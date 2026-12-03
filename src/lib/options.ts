@@ -25,3 +25,5 @@ export function useOptions() {
 }
 
 export const UNIT_TYPES = ["Pickup", "Box Truck", "Double Cabin 4x4", "MPV", "Sedan Eksekutif", "Minibus"];
+
+export { UNIT_PRICE_REF, defaultAcquisition } from "./vehicle";

@@ -4,7 +4,8 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { useMemo } from "react";
 import type { CollectionKey, DataState, EclSettings, Settings } from "./types";
 import { buildSeed } from "./seed";
-import { DEFAULT_ECL, buildInvoiceViews } from "./ar";
+import { DEFAULT_ECL, buildInvoiceViews, syncCostLines } from "./ar";
+import { defaultAcquisition } from "./vehicle";
 
 const SEED_ECL: EclSettings = { ...DEFAULT_ECL, individual: { "cus-7": 75 } };
 
@@ -72,6 +73,19 @@ export const useStore = create<Store>()(
       name: "arms-sahabat-mitra-v1",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      version: 2,
+      migrate: (persisted, version) => {
+        const st = persisted as Store;
+        if (version < 2 && st?.costStructures) {
+          // v2: cost structure memiliki harga perolehan kendaraan
+          st.costStructures = st.costStructures.map((cs) => {
+            if (cs.acquisition) return cs;
+            const unitType = st.quotations?.find((q) => q.id === cs.quotationId)?.items.find((i) => i.id === cs.quotationItemId)?.unitType ?? "";
+            return syncCostLines({ ...cs, acquisition: defaultAcquisition(unitType) });
+          });
+        }
+        return st;
+      },
     },
   ),
 );

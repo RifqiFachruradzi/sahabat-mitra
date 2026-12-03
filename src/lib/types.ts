@@ -89,6 +89,29 @@ export interface CostLine {
   name: string;
   /** Biaya per unit per bulan */
   amount: number;
+  /** Opsional: % per tahun dari total harga perolehan (mis. asuransi 2,5%). Jika diisi, amount dihitung otomatis */
+  pct?: number;
+}
+
+export type PriceBasis = "OTR" | "OFF";
+
+/** Harga perolehan kendaraan untuk menghitung depresiasi */
+export interface Acquisition {
+  /** Off The Road = tanpa surat-surat; On The Road = termasuk BBN, STNK, BPKB, plat */
+  basis: PriceBasis;
+  /** Harga kendaraan sebelum pajak (per unit) */
+  price: number;
+  discountPct: number;
+  ppnbmPct: number;
+  ppnPct: number;
+  /** PPN masuk harga perolehan (tidak dikreditkan sebagai PPN masukan) */
+  ppnCapitalized: boolean;
+  /** Biaya surat-surat kendaraan (BBN-KB, STNK, BPKB, plat) — hanya jika OTR */
+  docFee: number;
+  /** Umur / masa manfaat (bulan) */
+  usefulLifeMonths: number;
+  /** Nilai residu (% dari harga perolehan) */
+  residualPct: number;
 }
 
 export interface CostStructure {
@@ -100,6 +123,7 @@ export interface CostStructure {
   lines: CostLine[];
   marginPct: number;
   note: string;
+  acquisition?: Acquisition;
 }
 
 export interface ContractItem {
