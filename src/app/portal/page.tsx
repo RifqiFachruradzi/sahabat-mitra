@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ArrowRight, ClipboardList, FileSignature, FileText, LayoutDashboard, ReceiptText, Wallet } from "lucide-react";
 import { Button, Card, DataTable, KV, PageHeader, Stat } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
+import { LegalDocs } from "@/components/LegalDocs";
 import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
 import { useInvoiceViews, useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
@@ -63,6 +64,7 @@ export default function PortalHome() {
           </div>
         </Card>
       </div>
+      <div className="mt-5"><LegalDocs c={me} /></div>
     </div>
   );
 }

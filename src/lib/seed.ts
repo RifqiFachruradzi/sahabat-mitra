@@ -35,6 +35,7 @@ export function buildSeed(): DataState {
   const cDate = addDays(dPengajuan, -10);
   const customer: Customer = {
     id: "cus-1", code: "CUS-0001", name: "PT Contoh Logistik Nusantara", npwp: "01.234.567.8-012.000",
+    siupNo: "9120001234567", aktaNo: "12", aktaDate: addDays(cDate, -900), aktaAddress: "Jl. Jend. Sudirman No. 10, Jakarta Pusat",
     address: "Jl. Jend. Sudirman No. 10", city: "Jakarta", pic: "Budi Santoso", phone: "081234567890",
     email: "finance@contohlogistik.co.id", segmentId: "seg-log", termDays: 30, creditLimit: 500_000_000,
     status: "active", createdAt: cDate,

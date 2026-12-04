@@ -5,6 +5,7 @@ import {
   Button, Card, DataTable, Field, IconButton, Input, KV, Modal, NumberInput, PageHeader, Select, Tabs, Textarea, toast, useConfirm,
 } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
+import { LegalDocs } from "@/components/LegalDocs";
 import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
 import { useOptions } from "@/lib/options";
 import { useStaggerIn } from "@/lib/anim";
@@ -135,7 +136,12 @@ export default function CustomerPage() {
             <Field label="Nama Perusahaan" required className="sm:col-span-2"><Input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
             <Field label="NPWP"><Input value={edit.npwp} onChange={(e) => setEdit({ ...edit, npwp: e.target.value })} placeholder="00.000.000.0-000.000" /></Field>
             <Field label="Kota"><Input value={edit.city} onChange={(e) => setEdit({ ...edit, city: e.target.value })} /></Field>
-            <Field label="Alamat" className="sm:col-span-2"><Textarea rows={2} value={edit.address} onChange={(e) => setEdit({ ...edit, address: e.target.value })} /></Field>
+            <Field label="No. SIUP / NIB"><Input value={edit.siupNo ?? ""} onChange={(e) => setEdit({ ...edit, siupNo: e.target.value })} /></Field>
+            <Field label="No. Akta Pendirian"><Input value={edit.aktaNo ?? ""} onChange={(e) => setEdit({ ...edit, aktaNo: e.target.value })} /></Field>
+            <Field label="Tanggal Akta"><Input type="date" value={edit.aktaDate ?? ""} onChange={(e) => setEdit({ ...edit, aktaDate: e.target.value || undefined })} /></Field>
+            <div className="hidden sm:block" />
+            <Field label="Alamat Sesuai Akta" className="sm:col-span-2"><Textarea rows={2} value={edit.aktaAddress ?? ""} onChange={(e) => setEdit({ ...edit, aktaAddress: e.target.value })} /></Field>
+            <Field label="Alamat Domisili" className="sm:col-span-2"><Textarea rows={2} value={edit.address} onChange={(e) => setEdit({ ...edit, address: e.target.value })} /></Field>
             <Field label="PIC Finance"><Input value={edit.pic} onChange={(e) => setEdit({ ...edit, pic: e.target.value })} /></Field>
             <Field label="Telepon"><Input value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
             <Field label="Email Penagihan"><Input type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
@@ -156,7 +162,7 @@ export default function CustomerPage() {
               <KV label="Kode">{view.code}</KV>
               <KV label="Segmen">{lk.segment.get(view.segmentId)?.name}</KV>
               <KV label="NPWP">{view.npwp || "-"}</KV>
-              <KV label="Alamat">{view.address}, {view.city}</KV>
+              <KV label="Alamat Domisili">{[view.address, view.city].filter(Boolean).join(", ") || "-"}</KV>
               <KV label="PIC">{view.pic} &middot; {view.phone}</KV>
               <KV label="Email">{view.email}</KV>
               <KV label="Termin Jatuh Tempo">NET {view.termDays} hari</KV>
@@ -164,6 +170,7 @@ export default function CustomerPage() {
               <KV label="Outstanding / Overdue">{fmtIDR(arBy.get(view.id)?.out ?? 0)} / <span className="text-rose-600">{fmtIDR(arBy.get(view.id)?.overdue ?? 0)}</span></KV>
             </div>
             {view.statusReason && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800"><b>Alasan:</b> {view.statusReason}</div>}
+            <LegalDocs c={view} />
             <Card title="Riwayat Status" bodyClass="p-0">
               <ol className="relative ml-5 border-l border-slate-200 py-3">
                 {view.history.map((h, i) => (

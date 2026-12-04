@@ -16,11 +16,31 @@ export interface HistoryEntry {
   note?: string;
 }
 
+/** Metadata lampiran; isi file disimpan terpisah (IndexedDB) */
+export interface Attachment {
+  id: ID;
+  name: string;
+  type: string;
+  size: number;
+  uploadedAt: string;
+}
+
 export interface Customer {
   id: ID;
   code: string;
   name: string;
   npwp: string;
+  npwpFile?: Attachment;
+  /** No. SIUP / NIB */
+  siupNo?: string;
+  siupFile?: Attachment;
+  /** Akta pendirian */
+  aktaNo?: string;
+  aktaDate?: string;
+  aktaFile?: Attachment;
+  /** Alamat sesuai akta pendirian */
+  aktaAddress?: string;
+  /** Alamat domisili / operasional */
   address: string;
   city: string;
   pic: string;
