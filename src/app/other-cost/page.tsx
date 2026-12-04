@@ -12,7 +12,8 @@ const CATS = ["Tol & Parkir", "BBM", "Mobilisasi Unit", "Overtime Driver", "Peng
 
 export default function OtherCostPage() {
   const ref = useStaggerIn<HTMLDivElement>();
-  const { otherCosts, invoices, upsert, remove } = useStore();
+  const { otherCosts, invoices, vendors, upsert, remove } = useStore();
+  const vendorOpts = vendors.filter((v) => v.status === "active").map((v) => ({ value: v.id, label: `${v.code} - ${v.name}` }));
   const lk = useLookup();
   const opt = useOptions();
   const [tab, setTab] = useState<"all" | "unbilled" | "billed" | "internal">("all");
@@ -39,6 +40,7 @@ export default function OtherCostPage() {
           { key: "d", header: "Tanggal", render: (o) => fmtDate(o.date) },
           { key: "k", header: "Kontrak / Customer", render: (o) => { const k = lk.contract.get(o.contractId); return <div><div className="text-xs font-semibold">{k?.no}</div><div className="text-xs text-slate-500">{lk.customer.get(k?.customerId ?? "")?.name}</div></div>; } },
           { key: "c", header: "Kategori", render: (o) => <div><div>{o.category}</div><div className="text-xs text-slate-500">{o.description}</div></div> },
+          { key: "v", header: "Vendor", render: (o) => <span className="text-xs">{o.vendorId ? lk.vendor.get(o.vendorId)?.name ?? "-" : "-"}</span> },
           { key: "a", header: "Jumlah", align: "right", render: (o) => fmtIDR(o.amount) },
           { key: "s", header: "Status", render: (o) => !o.billable ? <Badge>Internal</Badge> : o.invoiceId ? <Badge tone="emerald">{invoices.find((i) => i.id === o.invoiceId)?.no}</Badge> : <Badge tone="amber">Belum ditagih</Badge> },
           { key: "x", header: "", align: "right", render: (o) => !o.invoiceId && (
@@ -60,6 +62,9 @@ export default function OtherCostPage() {
             <Field label="Kontrak" required className="col-span-2"><Select value={edit.contractId} options={opt.activeContracts} onChange={(e) => setEdit({ ...edit, contractId: e.target.value })} /></Field>
             <Field label="Kategori"><Select value={edit.category} options={CATS.map((c) => ({ value: c, label: c }))} onChange={(e) => setEdit({ ...edit, category: e.target.value })} /></Field>
             <Field label="Jumlah (Rp)" required><NumberInput value={edit.amount} onChange={(v) => setEdit({ ...edit, amount: v })} /></Field>
+            <Field label="Vendor / Pelaksana" className="col-span-2" hint="Opsional. Pekerjaan tampil di portal vendor terkait (hanya vendor aktif).">
+              <Select value={edit.vendorId ?? ""} placeholder="Tanpa vendor" options={vendorOpts} onChange={(e) => setEdit({ ...edit, vendorId: e.target.value || undefined })} />
+            </Field>
             <Field label="Keterangan" className="col-span-2"><Textarea rows={2} value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></Field>
             <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={edit.billable} onChange={(e) => setEdit({ ...edit, billable: e.target.checked })} />Ditagihkan ke customer (reimbursable)</label>
           </div>

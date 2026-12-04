@@ -628,7 +628,7 @@ export function KV({ label, children }: { label: string; children: ReactNode }) 
   return (
     <div>
       <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="mt-0.5 text-sm font-medium text-slate-800">{children}</div>
+      <div className="mt-0.5 text-sm font-medium text-slate-800 [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }

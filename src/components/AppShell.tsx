@@ -1,14 +1,22 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, Menu, PanelLeftClose, Landmark, CalendarDays } from "lucide-react";
+import { Bell, Menu, PanelLeftClose, Landmark, CalendarDays, LogOut } from "lucide-react";
 import { animate, stagger } from "animejs";
-import { NAV } from "./nav";
+import { NAV, PORTAL_NAV, VENDOR_NAV } from "./nav";
 import { Toaster } from "./ui";
 import { useStore, useInvoiceViews } from "@/lib/store";
 import { fmtDate, todayISO } from "@/lib/format";
+import { ROLE_HOME, ROLE_LABEL, useAuth, useCurrentUser } from "@/lib/auth";
+import type { UserRole } from "@/lib/types";
+
+const PUBLIC = ["/login", "/register"];
+const allowed = (role: UserRole, path: string) =>
+  role === "customer" ? path.startsWith("/portal") : role === "vendor" ? path.startsWith("/mitra") : !path.startsWith("/portal") && !path.startsWith("/mitra");
+const NAV_BY_ROLE = { admin: NAV, customer: PORTAL_NAV, vendor: VENDOR_NAV };
+const SUBTITLE = { admin: "AR Management System", customer: "Portal Pelanggan", vendor: "Portal Vendor" };
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -22,9 +30,23 @@ export default function AppShell({ children }: { children: ReactNode }) {
     if (ready) document.title = `${brand} - Account Receivable Management System`;
   }, [ready, brand, pathname]);
 
+  const router = useRouter();
+  const user = useCurrentUser();
+  const logout = useAuth((s) => s.logout);
+  const isPublic = PUBLIC.includes(pathname);
+  const role: UserRole = user?.role ?? "admin";
+
   useEffect(() => {
-    Promise.resolve(useStore.persist.rehydrate()).then(() => setReady(true));
+    Promise.all([useStore.persist.rehydrate(), useAuth.persist.rehydrate()])
+      .then(() => useAuth.getState().ensureAdmin())
+      .then(() => setReady(true));
   }, []);
+
+  // Guard: wajib login, dan tiap peran hanya boleh membuka menunya sendiri
+  const redirect = !ready ? null : !user ? (isPublic ? null : "/login") : isPublic || !allowed(user.role, pathname) ? ROLE_HOME[user.role] : null;
+  useEffect(() => {
+    if (redirect) router.replace(redirect);
+  }, [redirect, router]);
 
   useEffect(() => {
     if (!ready || !navRef.current) return;
@@ -35,9 +57,20 @@ export default function AppShell({ children }: { children: ReactNode }) {
       duration: 500,
       ease: "outExpo",
     });
-  }, [ready]);
+  }, [ready, role, isPublic]);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  if (isPublic || !ready || redirect) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        {ready && isPublic && !redirect ? children : <div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" /></div>}
+        <Toaster />
+      </div>
+    );
+  }
+
+  const initials = (user?.name ?? "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -53,20 +86,20 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-sm font-bold text-white" title={brand}>{ready ? brand : "\u00a0"}</div>
-            <div className="text-[11px] text-slate-400">AR Management System</div>
+            <div className="text-[11px] text-slate-400">{SUBTITLE[role]}</div>
           </div>
           <button className="shrink-0 lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu">
             <PanelLeftClose className="h-5 w-5" />
           </button>
         </div>
         <nav ref={navRef} className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
-          {NAV.map((g) => (
+          {NAV_BY_ROLE[role].map((g) => (
             <div key={g.group} className="mb-4">
               <div data-nav className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
                 {g.group}
               </div>
               {g.items.map((it) => {
-                const active = it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);
+                const active = ["/", "/portal", "/mitra"].includes(it.href) ? pathname === it.href : pathname.startsWith(it.href);
                 return (
                   <Link
                     key={it.href}
@@ -86,7 +119,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-white/5 p-4 text-[11px] text-slate-500">
-          PSAK 71 &middot; Simplified Approach
+          {role === "admin" ? <>PSAK 71 &middot; Simplified Approach</> : <>Login sebagai {ROLE_LABEL[role]}</>}
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setOpen(false)} />}
@@ -101,30 +134,26 @@ export default function AppShell({ children }: { children: ReactNode }) {
             Posisi per {fmtDate(todayISO())}
           </div>
           <div className="ml-auto flex items-center gap-3">
-            {ready && <OverdueBell />}
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 py-1 pl-1 pr-3">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">FA</div>
-              <div className="hidden text-xs leading-tight sm:block">
-                <div className="font-semibold text-slate-700">Finance AR</div>
-                <div className="text-slate-400">Administrator</div>
+            {role === "admin" && <OverdueBell />}
+            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 py-1 pl-1 pr-1">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{initials}</div>
+              <div className="hidden max-w-[180px] text-xs leading-tight sm:block">
+                <div className="truncate font-semibold text-slate-700">{user?.name}</div>
+                <div className="truncate text-slate-400">{ROLE_LABEL[role]} &middot; {user?.email}</div>
               </div>
+              <button
+                onClick={() => { logout(); router.replace("/login"); }}
+                title="Keluar"
+                aria-label="Keluar"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 sm:p-6">
-          {ready ? (
-            <div key={pathname}>{children}</div>
-          ) : (
-            <div className="space-y-4">
-              <div className="h-10 w-64 animate-pulse rounded-lg bg-slate-200" />
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-200" />
-                ))}
-              </div>
-              <div className="h-80 animate-pulse rounded-xl bg-slate-200" />
-            </div>
-          )}
+          <div key={pathname}>{children}</div>
         </main>
       </div>
       <Toaster />

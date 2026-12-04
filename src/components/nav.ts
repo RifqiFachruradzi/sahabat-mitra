@@ -19,6 +19,10 @@ import {
   Wallet,
   CircleCheckBig,
   Settings,
+  Store,
+  UsersRound,
+  ClipboardList,
+  Briefcase,
   type LucideIcon,
 } from "lucide-react";
 
@@ -69,11 +73,31 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     group: "Master Data",
     items: [
       { href: "/customer", label: "Customer", icon: Building2 },
+      { href: "/vendor", label: "Vendor", icon: Store },
       { href: "/segment", label: "Segmen / Bisnis Area", icon: Layers },
       { href: "/unit", label: "Unit", icon: CarFront },
       { href: "/driver", label: "Driver", icon: UserRound },
+      { href: "/pengguna", label: "Pengguna", icon: UsersRound },
       { href: "/pengaturan", label: "Pengaturan", icon: Settings },
     ],
   },
 ];
 export const BRAND_ICON = Scale;
+
+/** Menu portal pelanggan */
+export const PORTAL_NAV: { group: string; items: NavItem[] }[] = [
+  { group: "Portal Pelanggan", items: [
+    { href: "/portal", label: "Beranda", icon: LayoutDashboard },
+    { href: "/portal/pengajuan", label: "Pengajuan Kebutuhan", icon: ClipboardList },
+    { href: "/portal/penawaran", label: "Penawaran", icon: FileText },
+    { href: "/portal/tagihan", label: "Kontrak & Tagihan", icon: ReceiptText },
+  ] },
+];
+
+/** Menu portal vendor */
+export const VENDOR_NAV: { group: string; items: NavItem[] }[] = [
+  { group: "Portal Vendor", items: [
+    { href: "/mitra", label: "Beranda & Profil", icon: LayoutDashboard },
+    { href: "/mitra/pekerjaan", label: "Pekerjaan & Biaya", icon: Briefcase },
+  ] },
+];

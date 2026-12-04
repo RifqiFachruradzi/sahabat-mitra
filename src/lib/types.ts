@@ -238,6 +238,8 @@ export interface OtherCost {
   id: ID;
   no: string;
   contractId: ID;
+  /** Vendor pelaksana / penyedia jasa (opsional) */
+  vendorId?: ID;
   date: string;
   category: string;
   description: string;
@@ -335,9 +337,43 @@ export interface Settings {
   taxPct: number;
 }
 
+export type VendorCategory = "unit" | "driver" | "service" | "insurance" | "other";
+
+export interface Vendor {
+  id: ID;
+  code: string;
+  name: string;
+  category: VendorCategory;
+  npwp: string;
+  address: string;
+  city: string;
+  pic: string;
+  phone: string;
+  email: string;
+  bankAccount: string;
+  status: CustomerStatus;
+  statusReason?: string;
+  createdAt: string;
+  history: HistoryEntry[];
+}
+
+export type UserRole = "admin" | "customer" | "vendor";
+
+export interface AppUser {
+  id: ID;
+  role: UserRole;
+  name: string;
+  email: string;
+  passwordHash: string;
+  customerId?: ID;
+  vendorId?: ID;
+  createdAt: string;
+}
+
 export interface DataState {
   segments: Segment[];
   customers: Customer[];
+  vendors: Vendor[];
   deals: Deal[];
   quotations: Quotation[];
   costStructures: CostStructure[];

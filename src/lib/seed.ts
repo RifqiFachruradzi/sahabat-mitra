@@ -1,4 +1,4 @@
-import type { Contract, CostStructure, Customer, DataState, Deal, Driver, Invoice, OtherCost, Payment, Quotation, Retur, Segment, Unit } from "./types";
+import type { Contract, CostStructure, Customer, DataState, Deal, Driver, Invoice, OtherCost, Payment, Quotation, Retur, Segment, Unit, Vendor } from "./types";
 import { addDays, addMonths, todayISO } from "./format";
 import { costCalc, invoiceTotal } from "./ar";
 import { defaultDriverCost, defaultUnitCost } from "./vehicle";
@@ -105,9 +105,21 @@ export function buildSeed(): DataState {
     { id: "dep-3", date: start, contractId: contract.id, unitId: "unit-1", driverId: "drv-1", type: "deploy" as const, note: "Penempatan driver" },
   ];
 
+  // Vendor penyedia jasa mobilisasi (registrasi online, sudah diverifikasi)
+  const vDate = addDays(cDate, -20);
+  const vendor: Vendor = {
+    id: "ven-1", code: "VEN-0001", name: "PT Contoh Ekspedisi Mandiri", category: "service", npwp: "02.345.678.9-013.000",
+    address: "Jl. Raya Bekasi KM 21", city: "Jakarta", pic: "Rudi Hartanto", phone: "081298765432", email: "vendor@contoh.co.id",
+    bankAccount: "BCA 1234567890 a.n. PT Contoh Ekspedisi Mandiri", status: "active", createdAt: vDate,
+    history: [
+      { date: vDate, action: "Registrasi online", note: "Registrasi melalui portal vendor" },
+      { date: addDays(vDate, 2), action: "Disetujui", note: "Dokumen legalitas lengkap" },
+    ],
+  };
+
   // 7. Other cost ditagihkan
   const otherCosts: OtherCost[] = [
-    { id: "oc-1", no: docNo("OC", start), contractId: contract.id, date: start, category: "Mobilisasi Unit", description: "Pengiriman 2 unit ke gudang customer", amount: 1_500_000, billable: true, invoiceId: "inv-1" },
+    { id: "oc-1", no: docNo("OC", start), contractId: contract.id, vendorId: vendor.id, date: start, category: "Mobilisasi Unit", description: "Pengiriman 2 unit ke gudang customer", amount: 1_500_000, billable: true, invoiceId: "inv-1" },
   ];
 
   // 8. Invoice periode pertama
@@ -140,6 +152,7 @@ export function buildSeed(): DataState {
   return {
     segments: SEGMENTS,
     customers: [customer],
+    vendors: [vendor],
     deals: [deal],
     quotations: [quotation],
     costStructures,

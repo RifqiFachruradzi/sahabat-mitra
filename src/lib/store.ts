@@ -25,6 +25,7 @@ interface Store extends DataState {
 const empty: DataState = {
   segments: [],
   customers: [],
+  vendors: [],
   deals: [],
   quotations: [],
   costStructures: [],
@@ -72,14 +73,15 @@ export const useStore = create<Store>()(
       name: "arms-sahabat-mitra-v1",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         const st = persisted as Store;
         // v3: model Prospect (pengajuan & review) dan Cost Structure (unit/driver) baru.
         // Struktur lama tidak kompatibel, sehingga data diganti dengan data demo terbaru.
         // v5: aplikasi dimulai tanpa data. Contoh alur lengkap dapat dimuat dari menu Pengaturan.
         if (version < 5) return { ...st, ...empty, ecl: DEFAULT_ECL } as Store;
-        return st;
+        // v6: master vendor (login/register vendor).
+        return { ...st, vendors: st.vendors ?? [] } as Store;
       },
     },
   ),
@@ -101,6 +103,7 @@ export function useLookup() {
   const contracts = useStore((s) => s.contracts);
   const units = useStore((s) => s.units);
   const drivers = useStore((s) => s.drivers);
+  const vendors = useStore((s) => s.vendors);
   return useMemo(() => {
     const m = <T extends { id: string }>(a: T[]) => new Map(a.map((x) => [x.id, x]));
     return {
@@ -109,6 +112,7 @@ export function useLookup() {
       contract: m(contracts),
       unit: m(units),
       driver: m(drivers),
+      vendor: m(vendors),
     };
-  }, [customers, segments, contracts, units, drivers]);
+  }, [customers, segments, contracts, units, drivers, vendors]);
 }

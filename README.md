@@ -13,10 +13,24 @@ Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Prospec
 | Grafik | Recharts (palet tervalidasi aman buta warna) |
 | State | Zustand + persist (localStorage) |
 
+## Login & Register
+
+Halaman `/login` dan `/register` memisahkan akun **Pelanggan** dan **Vendor**:
+
+| Peran | Daftar | Setelah login |
+|---|---|---|
+| Pelanggan | Data perusahaan, PIC, email & password → tercatat di Master Customer (status *pending*) | Portal pelanggan: status verifikasi, pengajuan kebutuhan (masuk ke Prospect), terima/tolak penawaran, kontrak, invoice & riwayat pembayaran |
+| Vendor | Data perusahaan, kategori vendor, rekening, PIC → tercatat di Master Vendor (status *pending*) | Portal vendor: status verifikasi, ubah profil, daftar pekerjaan/biaya (Other Cost) yang ditugaskan |
+| Staf internal | Ditambahkan di menu **Pengguna** | Seluruh menu AR (akun awal `admin@arms.local` / `admin123`, segera ganti password) |
+
+> Catatan: autentikasi saat ini berjalan di browser (akun & sesi di localStorage, password di-hash SHA-256). Cocok untuk demo, **bukan** pengamanan produksi. Untuk produksi gunakan backend auth + database (mis. Supabase Auth / NextAuth + PostgreSQL).
+
 ## Modul
 
 - **Dashboard** — total piutang, overdue, DSO, penerimaan, ECL, utilisasi unit, pipeline, grafik penagihan vs penerimaan, umur piutang, top debitur.
 - **Master Data Customer** — input, approve, **reject** & **block / unblock** dengan alasan & riwayat; termin **jatuh tempo** (NET hari) & credit limit.
+- **Master Data Vendor** — verifikasi vendor yang mendaftar online: approve, reject, block.
+- **Pengguna** — akun staf internal, pelanggan & vendor; atur password, hapus akun.
 - **Segmen / Bisnis Area**, **Unit**, **Driver** (masa berlaku SIM, penugasan).
 - **Prospect** — pengajuan kebutuhan customer (Sewa Unit, Jasa Driver, Rental Harian), review **Confirm / Reject**, papan status hingga Won/Lost.
 - **Cost Structure** per kebutuhan:
