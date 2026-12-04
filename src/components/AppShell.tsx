@@ -16,7 +16,7 @@ const PUBLIC = ["/login", "/register"];
 const allowed = (role: UserRole, path: string) =>
   role === "customer" ? path.startsWith("/portal") : role === "vendor" ? path.startsWith("/mitra") : !path.startsWith("/portal") && !path.startsWith("/mitra");
 const NAV_BY_ROLE = { admin: NAV, customer: PORTAL_NAV, vendor: VENDOR_NAV };
-const SUBTITLE = { admin: "AR Management System", customer: "Portal Pelanggan", vendor: "Portal Vendor" };
+const SUBTITLE = { admin: "Sales Management System", customer: "Portal Pelanggan", vendor: "Portal Vendor" };
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -27,7 +27,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const brand = companyName.trim() || "AR Management";
 
   useEffect(() => {
-    if (ready) document.title = `${brand} - Account Receivable Management System`;
+    if (ready) document.title = `${brand} - Sales Management System`;
   }, [ready, brand, pathname]);
 
   const router = useRouter();

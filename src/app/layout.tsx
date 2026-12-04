@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Sahabat Mitra - Account Receivable Management System",
+  title: "Sahabat Mitra - Sales Management System",
   description: "Sistem manajemen piutang: deal, kontrak, invoice, pembayaran, aging & PSAK 71",
 };
 

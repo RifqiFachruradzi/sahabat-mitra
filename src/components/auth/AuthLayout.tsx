@@ -34,7 +34,7 @@ export function AuthLayout({ audience, children }: { audience: Audience | "admin
           </div>
           <div className="leading-tight">
             <div className="text-[15px] font-semibold">{company}</div>
-            <div className="text-xs text-white/50">Sewa Kendaraan &middot; AR Management System</div>
+            <div className="text-xs text-white/50">Sales Management System</div>
           </div>
         </div>
         <div className="relative mt-auto max-w-md">
