@@ -6,10 +6,10 @@ const MAP: Record<string, [string, Tone]> = {
   active: ["Aktif", "emerald"],
   rejected: ["Ditolak", "rose"],
   blocked: ["Diblokir", "slate"],
-  // deal
-  lead: ["Lead", "slate"],
-  qualified: ["Qualified", "sky"],
-  negotiation: ["Negosiasi", "violet"],
+  // prospect
+  submitted: ["Pengajuan", "amber"],
+  confirmed: ["Confirmed", "sky"],
+  quoted: ["Penawaran", "violet"],
   won: ["Won / Deal", "emerald"],
   lost: ["Lost", "rose"],
   // quotation

@@ -18,7 +18,11 @@ Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Prospec
 - **Dashboard** — total piutang, overdue, DSO, penerimaan, ECL, utilisasi unit, pipeline, grafik penagihan vs penerimaan, umur piutang, top debitur.
 - **Master Data Customer** — input, approve, **reject** & **block / unblock** dengan alasan & riwayat; termin **jatuh tempo** (NET hari) & credit limit.
 - **Segmen / Bisnis Area**, **Unit**, **Driver** (masa berlaku SIM, penugasan).
-- **Prospect** (pipeline board) → **Penawaran** (cetak) → **Cost Structure** (margin & harga saran, terapkan ke penawaran) → **Kontrak**.
+- **Prospect** — pengajuan kebutuhan customer (Sewa Unit, Jasa Driver, Rental Harian), review **Confirm / Reject**, papan status hingga Won/Lost.
+- **Cost Structure** per kebutuhan:
+  - *Unit*: type, merk, model, tahun, harga perolehan (Off The Road / OTR + biaya surat), discount, PPnBM, PPN, umur, % nilai sisa, rate depresiasi (otomatis), rate interest, asuransi, service, opex & margin; harga sewa bulanan/harian.
+  - *Driver*: UMP/UMK/UMR, BPJS, tunjangan kehadiran & pulsa, seragam, ID card, tool, overhead, interest TOP & margin.
+- **Penawaran** (harga otomatis dari cost structure, cetak) → **Kontrak**.
 - **Deploy Unit & Driver** ke kontrak, penarikan unit, log deployment.
 - **Other Cost** — reimbursable (otomatis masuk invoice) atau internal.
 - **Invoice** — generate bulanan dari kontrak aktif, invoice manual, posting (cek block & credit limit), batal.

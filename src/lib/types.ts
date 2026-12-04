@@ -36,7 +36,25 @@ export interface Customer {
   history: HistoryEntry[];
 }
 
-export type DealStage = "lead" | "qualified" | "negotiation" | "won" | "lost";
+/** Status prospect: pengajuan customer -> review -> cost structure -> penawaran -> won/lost */
+export type DealStage = "submitted" | "confirmed" | "rejected" | "quoted" | "won" | "lost";
+
+/** Jenis kebutuhan customer */
+export type ItemKind = "unit" | "driver" | "daily";
+
+export interface ProspectItem {
+  id: ID;
+  kind: ItemKind;
+  /** Tipe unit (untuk unit & rental harian) */
+  unitType: string;
+  /** Preferensi merk/model dari customer (opsional) */
+  brand: string;
+  qty: number;
+  /** Durasi: bulan (unit & driver) atau hari (rental harian) */
+  duration: number;
+  location: string;
+  note: string;
+}
 
 export interface Deal {
   id: ID;
@@ -48,6 +66,11 @@ export interface Deal {
   date: string;
   owner: string;
   note: string;
+  /** Kebutuhan yang diajukan customer */
+  items: ProspectItem[];
+  reviewNote?: string;
+  reviewedAt?: string;
+  history: HistoryEntry[];
 }
 
 export interface QuotationItem {
@@ -55,9 +78,12 @@ export interface QuotationItem {
   unitType: string;
   qty: number;
   months: number;
-  /** Harga per unit per bulan */
+  /** Harga per unit per bulan (rental harian: per hari, months = jumlah hari) */
   price: number;
-  withDriver: boolean;
+  withDriver?: boolean;
+  kind?: ItemKind;
+  /** Item kebutuhan prospect sumber harga */
+  sourceItemId?: ID;
 }
 
 export type QuotationStatus = "draft" | "sent" | "accepted" | "rejected";
@@ -74,64 +100,82 @@ export interface Quotation {
   note: string;
 }
 
-export type CostCategory =
-  | "depresiasi"
-  | "driver"
-  | "maintenance"
-  | "asuransi"
-  | "pajak"
-  | "overhead"
-  | "lainnya";
-
-export interface CostLine {
-  id: ID;
-  category: CostCategory;
-  name: string;
-  /** Biaya per unit per bulan */
-  amount: number;
-  /** Opsional: % per tahun dari total harga perolehan (mis. asuransi 2,5%). Jika diisi, amount dihitung otomatis */
-  pct?: number;
-}
-
 export type PriceBasis = "OTR" | "OFF";
+export type WageType = "UMP" | "UMK" | "UMR";
 
-/** Harga perolehan kendaraan untuk menghitung depresiasi */
-export interface Acquisition {
+/** Cost structure unit kendaraan (per unit) */
+export interface UnitCost {
+  unitType: string;
+  brand: string;
+  model: string;
+  year: number;
   /** Off The Road = tanpa surat-surat; On The Road = termasuk BBN, STNK, BPKB, plat */
   basis: PriceBasis;
-  /** Harga kendaraan sebelum pajak (per unit) */
+  /** Harga kendaraan sebelum diskon & pajak */
   price: number;
   discountPct: number;
   ppnbmPct: number;
   ppnPct: number;
-  /** PPN masuk harga perolehan (tidak dikreditkan sebagai PPN masukan) */
+  /** PPN masuk harga perolehan (tidak dikreditkan) */
   ppnCapitalized: boolean;
-  /** Biaya surat-surat kendaraan (BBN-KB, STNK, BPKB, plat) — hanya jika OTR */
+  /** Biaya surat-surat (BBN-KB, STNK, BPKB, plat) — hanya jika OTR */
   docFee: number;
   /** Umur / masa manfaat (bulan) */
   usefulLifeMonths: number;
-  /** Nilai residu (% dari harga perolehan) */
+  /** % nilai sisa dari harga perolehan */
   residualPct: number;
+  /** Rate per tahun (%) */
+  interestRate: number;
+  insuranceRate: number;
+  serviceRate: number;
+  opexRate: number;
+  /** Hari operasional per bulan untuk rental harian */
+  workDays: number;
+}
+
+/** Cost structure driver (per orang per bulan) */
+export interface DriverCost {
+  wageType: WageType;
+  region: string;
+  baseWage: number;
+  /** BPJS Ketenagakerjaan & Kesehatan porsi perusahaan (% dari upah) */
+  bpjsPct: number;
+  attendanceAllowance: number;
+  phoneAllowance: number;
+  /** Biaya per tahun, diamortisasi bulanan */
+  uniformPerYear: number;
+  idCardPerYear: number;
+  toolPerYear: number;
+  overheadPct: number;
+  /** Bunga atas term of payment customer (% per tahun) */
+  interestTopRate: number;
+  topDays: number;
 }
 
 export interface CostStructure {
   id: ID;
   no: string;
-  quotationId: ID;
-  quotationItemId: ID;
+  dealId: ID;
+  itemId: ID;
+  kind: ItemKind;
   date: string;
-  lines: CostLine[];
+  unit?: UnitCost;
+  driver?: DriverCost;
+  /** Rate margin (% dari harga jual) */
   marginPct: number;
   note: string;
-  acquisition?: Acquisition;
 }
 
 export interface ContractItem {
   id: ID;
   unitType: string;
   qty: number;
+  /** Harga per bulan; rental harian: per hari */
   price: number;
-  withDriver: boolean;
+  withDriver?: boolean;
+  kind?: ItemKind;
+  /** Jumlah hari untuk rental harian */
+  days?: number;
 }
 
 export type ContractStatus = "draft" | "active" | "ended" | "terminated";

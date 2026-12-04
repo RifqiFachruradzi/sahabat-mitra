@@ -14,7 +14,7 @@ import { addMonths, fmtCompact, fmtDate, fmtIDR, fmtPeriod, todayISO, fmtAxis } 
 
 export default function Dashboard() {
   const ref = useStaggerIn<HTMLDivElement>();
-  const { payments, contracts, units, deals, segments, ecl, eclPostings, customers } = useStore();
+  const { payments, contracts, units, deals, segments, ecl, eclPostings } = useStore();
   const views = useInvoiceViews();
   const lk = useLookup();
   const today = todayISO();
@@ -27,7 +27,7 @@ export default function Dashboard() {
   const totals = bucketTotals(views);
   const activeK = contracts.filter((k) => k.status === "active");
   const util = units.length ? (units.filter((u) => u.status === "deployed").length / units.length) * 100 : 0;
-  const pipeline = deals.filter((d) => ["lead", "qualified", "negotiation"].includes(d.stage));
+  const pipeline = deals.filter((d) => ["submitted", "confirmed", "quoted"].includes(d.stage));
 
   const monthly = useMemo(() => {
     const out = [];
@@ -47,7 +47,6 @@ export default function Dashboard() {
   const bucketMax = Math.max(1, ...BUCKETS.map((b) => totals[b.key]));
   const topOverdue = agingByCustomer(views.filter((v) => v.daysOverdue > 0)).slice(0, 5);
   const dueSoon = views.filter((v) => v.outstanding > 0 && v.daysOverdue <= 0 && v.daysOverdue >= -14).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 5);
-  const pendingCust = customers.filter((c) => c.status === "pending").length;
 
   const barsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { animateBars(barsRef.current); }, [totalAR]);
@@ -64,7 +63,7 @@ export default function Dashboard() {
         <Stat icon={ShieldAlert} label="Cadangan ECL (PSAK 71)" value={eclRes.total} format={fmtCompact} tone="amber" hint={eclPostings.length ? `Terposting ${fmtCompact(eclPostings[eclPostings.length - 1].required)}` : "Belum diposting"} />
         <Stat icon={FileSignature} label="Kontrak Aktif" value={activeK.length} format={(v) => `${Math.round(v)}`} tone="violet" hint={`Nilai ${fmtCompact(activeK.reduce((s, k) => s + contractMonthly(k), 0))}/bulan`} />
         <Stat icon={CarFront} label="Utilisasi Unit" value={util} format={(v) => `${v.toFixed(0)}%`} tone="brand" hint={`${units.filter((u) => u.status === "deployed").length} dari ${units.length} unit deployed`} />
-        <Stat icon={Handshake} label="Pipeline Prospect" value={pipeline.reduce((s, d) => s + d.estValue, 0)} format={fmtCompact} tone="sky" hint={`${pipeline.length} prospek terbuka${pendingCust ? ` · ${pendingCust} customer pending` : ""}`} />
+        <Stat icon={Handshake} label="Pipeline Prospect" value={pipeline.reduce((s, d) => s + d.estValue, 0)} format={fmtCompact} tone="sky" hint={`${pipeline.length} prospek terbuka · ${deals.filter((d) => d.stage === "submitted").length} menunggu review`} />
       </div>
 
       <div className="mb-5 grid gap-5 xl:grid-cols-3">

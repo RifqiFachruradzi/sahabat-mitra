@@ -7,16 +7,19 @@ import type {
   Deployment,
   Driver,
   Invoice,
+  ItemKind,
   OtherCost,
   Payment,
+  ProspectItem,
   Quotation,
   Retur,
   Segment,
   Unit,
 } from "./types";
 import { addDays, addMonths, nextNo, todayISO } from "./format";
-import { invoiceTotal, syncCostLines } from "./ar";
-import { defaultAcquisition } from "./vehicle";
+import { invoiceTotal } from "./ar";
+import { defaultDriverCost, defaultUnitCost } from "./vehicle";
+import { itemLabel } from "./kinds";
 
 function rng(seed: number) {
   return () => {
@@ -115,44 +118,74 @@ export function buildSeed(): DataState {
     monthlyRate: 6_500_000 + (i % 4) * 250_000,
   }));
 
-  // ---- Sales pipeline: deals, quotations, cost structures, contracts
+  // ---- Sales pipeline: prospect, cost structure, quotation, contract
   const deals: Deal[] = [];
   const quotations: Quotation[] = [];
   const costStructures: CostStructure[] = [];
   const contracts: Contract[] = [];
   const deployments: Deployment[] = [];
+  const owners = ["Andi (Sales)", "Bella (Sales)", "Chandra (KAM)"];
 
-  const contractDefs: { cus: number; start: number; months: number; items: [number, number, number, boolean][] }[] = [
-    // cus index, start offset months, duration, items [unitTypeIdx, qty, price, withDriver]
-    { cus: 0, start: -14, months: 36, items: [[1, 4, 14_500_000, true], [0, 2, 8_200_000, false]] },
-    { cus: 1, start: -12, months: 24, items: [[2, 5, 19_800_000, true]] },
-    { cus: 2, start: -10, months: 24, items: [[5, 2, 18_500_000, true], [0, 1, 8_000_000, false]] },
-    { cus: 3, start: -9, months: 36, items: [[4, 2, 24_000_000, true], [3, 2, 15_500_000, true]] },
-    { cus: 4, start: -8, months: 24, items: [[1, 3, 14_000_000, false]] },
-    { cus: 5, start: -5, months: 12, items: [[0, 3, 8_500_000, false]] },
-    { cus: 6, start: -15, months: 24, items: [[2, 3, 21_000_000, false]] },
+  type ItemDef = [ItemKind, number, number, number]; // kind, unitTypeIdx (-1 driver), qty, price
+  const DRV: ItemDef[1] = -1;
+  const ut = (i: number) => (i < 0 ? "Driver" : unitTypes[i].type);
+  const contractDefs: { cus: number; start: number; months: number; items: ItemDef[] }[] = [
+    { cus: 0, start: -14, months: 36, items: [["unit", 1, 4, 9_000_000], ["driver", DRV, 4, 8_500_000], ["unit", 0, 2, 5_400_000]] },
+    { cus: 1, start: -12, months: 24, items: [["unit", 2, 5, 12_500_000], ["driver", DRV, 5, 8_500_000]] },
+    { cus: 2, start: -10, months: 24, items: [["unit", 5, 2, 14_500_000], ["driver", DRV, 2, 8_500_000], ["unit", 0, 1, 5_400_000]] },
+    { cus: 3, start: -9, months: 36, items: [["unit", 4, 2, 20_000_000], ["unit", 3, 2, 12_000_000], ["driver", DRV, 4, 8_800_000]] },
+    { cus: 4, start: -8, months: 24, items: [["unit", 1, 3, 9_000_000]] },
+    { cus: 5, start: -5, months: 12, items: [["unit", 0, 3, 5_400_000]] },
+    { cus: 6, start: -15, months: 24, items: [["unit", 2, 3, 12_500_000]] },
   ];
 
-  const ut = (i: number) => unitTypes[i].type;
+  const mkItems = (defs: ItemDef[], months: number, days = 0): ProspectItem[] =>
+    defs.map(([kind, t, qty]) => ({
+      id: id("pi-"), kind, unitType: ut(t), brand: t >= 0 ? `${unitTypes[t].brand} ${unitTypes[t].model}` : "",
+      qty, duration: kind === "daily" ? days : months, location: "Sesuai lokasi customer", note: "",
+    }));
+  const mkCost = (d: Deal, it: ProspectItem, date: string, termDays: number) => {
+    const cs: CostStructure = {
+      id: id("cs-"), no: nextNo("CST", costStructures, date), dealId: d.id, itemId: it.id, kind: it.kind, date,
+      marginPct: it.kind === "driver" ? 12 : 15, note: "",
+      ...(it.kind === "driver" ? { driver: defaultDriverCost(termDays) } : { unit: defaultUnitCost(it.unitType, Number(date.slice(0, 4))) }),
+    };
+    costStructures.push(cs);
+    return cs;
+  };
+  const prospectValue = (items: ProspectItem[], price: (it: ProspectItem) => number) =>
+    items.reduce((s, it) => s + it.qty * it.duration * price(it), 0);
+
   let unitCursor = 0;
-  let drvCursor = 0;
   contractDefs.forEach((cd, ci) => {
     const c = customers[cd.cus];
     const start = addMonths(monthStart, cd.start);
     const dealDate = addDays(start, -45);
+    const items = mkItems(cd.items, cd.months);
+    const priceOf = (it: ProspectItem) => cd.items[items.indexOf(it)][3];
     const deal: Deal = {
       id: id("deal-"),
       no: nextNo("PRS", deals, dealDate),
       customerId: c.id,
-      title: `Sewa armada ${cd.items.map((x) => ut(x[0])).join(" & ")}`,
-      estValue: cd.items.reduce((s, x) => s + x[1] * x[2], 0) * cd.months,
+      title: `Kebutuhan armada ${[...new Set(items.filter((x) => x.kind !== "driver").map((x) => x.unitType))].join(" & ")}${items.some((x) => x.kind === "driver") ? " + driver" : ""}`,
+      estValue: prospectValue(items, priceOf),
       stage: "won",
       date: dealDate,
-      owner: ["Andi (Sales)", "Bella (Sales)", "Chandra (KAM)"][ci % 3],
-      note: "Deal disepakati, lanjut penawaran resmi",
+      owner: owners[ci % 3],
+      note: "",
+      items,
+      reviewNote: "Kebutuhan sesuai kapasitas armada, lanjut cost structure",
+      reviewedAt: addDays(dealDate, 2),
+      history: [
+        { date: dealDate, action: "Pengajuan kebutuhan customer" },
+        { date: addDays(dealDate, 2), action: "Confirmed", note: "Kebutuhan sesuai kapasitas armada" },
+        { date: addDays(start, -30), action: "Penawaran dikirim" },
+        { date: addDays(start, -20), action: "Won", note: "Penawaran diterima customer" },
+      ],
     };
     deals.push(deal);
     const qDate = addDays(start, -30);
+    items.forEach((it) => mkCost(deal, it, addDays(dealDate, 5), c.termDays));
     const q: Quotation = {
       id: id("q-"),
       no: nextNo("QUO", quotations, qDate),
@@ -162,32 +195,9 @@ export function buildSeed(): DataState {
       validUntil: addDays(qDate, 30),
       status: "accepted",
       note: "Harga belum termasuk PPN 11%",
-      items: cd.items.map(([t, qty, price, wd]) => ({ id: id("qi-"), unitType: ut(t), qty, months: cd.months, price, withDriver: wd })),
+      items: items.map((it) => ({ id: id("qi-"), kind: it.kind, unitType: it.unitType, qty: it.qty, months: it.duration, price: priceOf(it), sourceItemId: it.id })),
     };
     quotations.push(q);
-    q.items.forEach((it) => {
-      const drv = it.withDriver ? 7_200_000 : 0;
-      costStructures.push(
-        syncCostLines({
-          id: id("cs-"),
-          no: nextNo("CST", costStructures, qDate),
-          quotationId: q.id,
-          quotationItemId: it.id,
-          date: qDate,
-          marginPct: 15,
-          note: "",
-          acquisition: defaultAcquisition(it.unitType),
-          lines: [
-            { id: id("cl-"), category: "depresiasi", name: "Depresiasi unit", amount: 0 },
-            ...(drv ? [{ id: id("cl-"), category: "driver" as const, name: "Gaji & tunjangan driver", amount: drv }] : []),
-            { id: id("cl-"), category: "maintenance", name: "Servis berkala & ban", amount: 650_000 },
-            { id: id("cl-"), category: "asuransi", name: "Asuransi all risk", amount: 0, pct: 2.5 },
-            { id: id("cl-"), category: "pajak", name: "Pajak STNK & KIR", amount: 250_000 },
-            { id: id("cl-"), category: "overhead", name: "Overhead & GPS tracking", amount: 350_000 },
-          ],
-        }),
-      );
-    });
     const k: Contract = {
       id: `ctr-${ci + 1}`,
       no: nextNo("CTR", contracts, start),
@@ -199,59 +209,72 @@ export function buildSeed(): DataState {
       termDays: c.termDays,
       status: "active",
       note: "",
-      items: cd.items.map(([t, qty, price, wd]) => ({ id: id("ci-"), unitType: ut(t), qty, price, withDriver: wd })),
+      items: q.items.map((it) => ({ id: id("ci-"), kind: it.kind, unitType: it.unitType, qty: it.qty, price: it.price })),
     };
     contracts.push(k);
-    // deploy units & drivers
-    k.items.forEach((it) => {
+    // deploy units, then drivers attached to the deployed units
+    const deployedUnits: Unit[] = [];
+    k.items.filter((it) => it.kind !== "driver").forEach((it) => {
       for (let j = 0; j < it.qty; j++) {
         const u = units.find((x, xi) => xi >= unitCursor && x.type === it.unitType && x.status === "available") ||
           units.find((x) => x.type === it.unitType && x.status === "available");
         if (!u) continue;
         u.status = "deployed";
         u.contractId = k.id;
-        let drvId: string | undefined;
-        if (it.withDriver) {
-          const d = drivers[drvCursor];
-          if (d && d.status === "available") {
-            d.status = "assigned";
-            d.contractId = k.id;
-            d.unitId = u.id;
-            drvId = d.id;
-            drvCursor++;
-          }
-        }
-        deployments.push({ id: id("dep-"), date: start, contractId: k.id, unitId: u.id, driverId: drvId, type: "deploy", note: "Serah terima unit" });
+        deployedUnits.push(u);
+        deployments.push({ id: id("dep-"), date: start, contractId: k.id, unitId: u.id, type: "deploy", note: "Serah terima unit" });
+      }
+    });
+    k.items.filter((it) => it.kind === "driver").forEach((it) => {
+      for (let j = 0; j < it.qty; j++) {
+        const d = drivers.find((x) => x.status === "available");
+        if (!d) continue;
+        const u = deployedUnits.find((x) => !drivers.some((y) => y.unitId === x.id));
+        d.status = "assigned";
+        d.contractId = k.id;
+        d.unitId = u?.id;
+        deployments.push({ id: id("dep-"), date: start, contractId: k.id, unitId: u?.id, driverId: d.id, type: "deploy", note: "Penempatan driver" });
       }
     });
     unitCursor++;
   });
   units[units.length - 1].status = "maintenance";
 
-  // Open pipeline
-  const pipe: [number, string, number, Deal["stage"]][] = [
-    [7, "Sewa 6 Box Truck distribusi Jabodetabek", 2_100_000_000, "negotiation"],
-    [9, "Pool kendaraan direksi 4 unit", 1_400_000_000, "qualified"],
-    [2, "Penambahan 3 Minibus antar jemput karyawan", 1_300_000_000, "negotiation"],
-    [5, "Ekspansi armada Jatim 5 Pickup", 960_000_000, "lead"],
-    [8, "Armada pickup 10 unit", 1_000_000_000, "lost"],
+  // Open pipeline: pengajuan -> review -> cost structure -> penawaran
+  const pipe: { ci: number; title: string; stage: Deal["stage"]; items: ItemDef[]; months: number; days?: number; reason?: string }[] = [
+    { ci: 7, title: "Distribusi Jabodetabek 6 Box Truck + driver", stage: "quoted", months: 24, items: [["unit", 1, 6, 9_200_000], ["driver", DRV, 6, 8_600_000]] },
+    { ci: 9, title: "Pool kendaraan direksi", stage: "confirmed", months: 36, items: [["unit", 3, 4, 0], ["driver", DRV, 4, 0]] },
+    { ci: 2, title: "Antar jemput karyawan & event", stage: "submitted", months: 24, days: 10, items: [["unit", 5, 3, 0], ["driver", DRV, 3, 0], ["daily", 3, 2, 0]] },
+    { ci: 5, title: "Ekspansi armada Jawa Timur", stage: "submitted", months: 12, items: [["unit", 0, 5, 0]] },
+    { ci: 8, title: "Armada pickup 10 unit", stage: "rejected", months: 12, items: [["unit", 0, 10, 0]], reason: "Customer belum lolos credit check" },
   ];
-  pipe.forEach(([ci, title, val, stage], i) => {
+  pipe.forEach((pd, i) => {
     const date = addDays(today, -20 + i * 3);
-    const d: Deal = { id: id("deal-"), no: nextNo("PRS", deals, date), customerId: customers[ci].id, title, estValue: val, stage, date, owner: ["Andi (Sales)", "Bella (Sales)", "Chandra (KAM)"][i % 3], note: "" };
+    const items = mkItems(pd.items, pd.months, pd.days);
+    const est = (it: ProspectItem) => pd.items[items.indexOf(it)][3] || (it.kind === "driver" ? 8_500_000 : it.kind === "daily" ? 600_000 : 10_000_000);
+    const d: Deal = {
+      id: id("deal-"), no: nextNo("PRS", deals, date), customerId: customers[pd.ci].id, title: pd.title,
+      estValue: prospectValue(items, est), stage: pd.stage, date, owner: owners[i % 3], note: "", items,
+      history: [{ date, action: "Pengajuan kebutuhan customer" }],
+    };
+    if (pd.stage !== "submitted") {
+      d.reviewedAt = addDays(date, 1);
+      d.reviewNote = pd.reason ?? "Kebutuhan dapat dipenuhi";
+      d.history.push({ date: d.reviewedAt, action: pd.stage === "rejected" ? "Rejected" : "Confirmed", note: d.reviewNote });
+    }
     deals.push(d);
-    if (stage === "negotiation") {
-      const qd = addDays(date, 2);
+    if (pd.stage === "quoted" || (pd.stage === "confirmed" && i === 1)) {
+      // pool direksi: hanya unit yang sudah dibuat cost structure-nya
+      const costed = pd.stage === "quoted" ? items : items.filter((x) => x.kind !== "driver");
+      costed.forEach((it) => mkCost(d, it, addDays(date, 2), customers[pd.ci].termDays));
+    }
+    if (pd.stage === "quoted") {
+      const qd = addDays(date, 3);
+      d.history.push({ date: qd, action: "Penawaran dikirim" });
       quotations.push({
-        id: id("q-"),
-        no: nextNo("QUO", quotations, qd),
-        dealId: d.id,
-        customerId: d.customerId,
-        date: qd,
-        validUntil: addDays(qd, 30),
-        status: "sent",
-        note: "Harga belum termasuk PPN 11%",
-        items: [{ id: id("qi-"), unitType: i === 0 ? "Box Truck" : "Minibus", qty: i === 0 ? 6 : 3, months: 24, price: i === 0 ? 14_800_000 : 18_900_000, withDriver: true }],
+        id: id("q-"), no: nextNo("QUO", quotations, qd), dealId: d.id, customerId: d.customerId, date: qd,
+        validUntil: addDays(qd, 30), status: "sent", note: "Harga belum termasuk PPN 11%",
+        items: items.map((it) => ({ id: id("qi-"), kind: it.kind, unitType: it.unitType, qty: it.qty, months: it.duration, price: est(it), sourceItemId: it.id })),
       });
     }
   });
@@ -307,7 +330,7 @@ export function buildSeed(): DataState {
         note: "",
         writeOff: 0,
         lines: [
-          ...k.items.map((it) => ({ id: id("il-"), description: `Sewa ${it.unitType}${it.withDriver ? " + driver" : ""}`, qty: it.qty, price: it.price, source: "rental" as const })),
+          ...k.items.map((it) => ({ id: id("il-"), description: itemLabel(it), qty: it.qty, price: it.price, source: it.kind === "driver" ? ("driver" as const) : ("rental" as const) })),
           ...ocs.map((oc) => ({ id: id("il-"), description: `${oc.category} (${oc.no})`, qty: 1, price: oc.amount, source: "other" as const, refId: oc.id })),
         ],
       };

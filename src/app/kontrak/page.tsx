@@ -10,7 +10,7 @@ import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
 import { useOptions } from "@/lib/options";
 import { useQueryParam } from "@/lib/useQueryParam";
 import { useStaggerIn } from "@/lib/anim";
-import { contractMonthly, contractUnits } from "@/lib/ar";
+import { contractDrivers, contractMonthly, contractUnits } from "@/lib/ar";
 import type { Contract, ContractStatus } from "@/lib/types";
 import { addDays, addMonths, fmtDate, fmtIDR, nextNo, todayISO, uid } from "@/lib/format";
 
@@ -30,12 +30,14 @@ export default function KontrakPage() {
   const blank = (qid?: string): Contract => {
     const q = quotations.find((x) => x.id === qid);
     const c = customers.find((x) => x.id === (q?.customerId ?? opt.activeCustomers[0]?.value));
-    const months = q?.items[0]?.months ?? 12;
+    const months = Math.max(1, ...(q?.items.filter((i) => i.kind !== "daily").map((i) => i.months) ?? [12]));
     const start = addMonths(todayISO().slice(0, 8) + "01", 1);
     return {
       id: uid(), no: nextNo("CTR", contracts), customerId: c?.id ?? "", quotationId: q?.id, segmentId: c?.segmentId ?? "",
       startDate: start, endDate: addDays(addMonths(start, months), -1), termDays: c?.termDays ?? 30, status: "draft", note: "",
-      items: q ? q.items.map((i) => ({ id: uid(), unitType: i.unitType, qty: i.qty, price: i.price, withDriver: i.withDriver })) : [{ id: uid(), unitType: "Pickup", qty: 1, price: 0, withDriver: false }],
+      items: q
+        ? q.items.map((i) => ({ id: uid(), kind: i.kind ?? "unit", unitType: i.unitType, qty: i.qty, price: i.price, withDriver: i.withDriver, days: i.kind === "daily" ? i.months : undefined }))
+        : [{ id: uid(), kind: "unit", unitType: "Pickup", qty: 1, price: 0 }],
     };
   };
 
@@ -74,10 +76,11 @@ export default function KontrakPage() {
           { key: "c", header: "Customer", render: (k) => <div><div className="font-medium">{lk.customer.get(k.customerId)?.name}</div><div className="text-xs text-slate-500">{lk.segment.get(k.segmentId)?.name}</div></div> },
           { key: "p", header: "Periode", render: (k) => <span className="text-xs">{fmtDate(k.startDate)} - {fmtDate(k.endDate)}</span> },
           { key: "t", header: "Termin", align: "right", render: (k) => `NET ${k.termDays}` },
-          { key: "u", header: "Unit (Deploy)", align: "center", render: (k) => {
-            const dep = units.filter((u) => u.contractId === k.id).length;
-            const need = contractUnits(k);
-            return <span className={dep >= need ? "font-semibold text-emerald-600" : "font-semibold text-amber-600"}>{dep}/{need}</span>;
+          { key: "u", header: "Unit / Driver", align: "center", render: (k) => {
+            const du = units.filter((u) => u.contractId === k.id).length, nu = contractUnits(k);
+            const dd = drivers.filter((d) => d.contractId === k.id).length, nd = contractDrivers(k);
+            const ok = du >= nu && dd >= nd;
+            return <span className={ok ? "font-semibold text-emerald-600" : "font-semibold text-amber-600"}>{du}/{nu}{nd ? ` · ${dd}/${nd}` : ""}</span>;
           } },
           { key: "m", header: "Nilai / Bulan", align: "right", render: (k) => fmtIDR(contractMonthly(k)) },
           { key: "ar", header: "Outstanding", align: "right", render: (k) => fmtIDR(views.filter((v) => v.contractId === k.id).reduce((s, v) => s + v.outstanding, 0)) },
@@ -141,6 +144,8 @@ export default function KontrakPage() {
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">No. Polisi</th><th className="p-2 text-left">Tipe</th><th className="p-2 text-left">Driver</th></tr></thead>
                 <tbody>{units.filter((u) => u.contractId === view.id).map((u) => (
                   <tr key={u.id} className="border-t"><td className="p-2 font-mono text-xs">{u.plate}</td><td className="p-2">{u.type}</td><td className="p-2">{drivers.find((d) => d.unitId === u.id)?.name ?? "-"}</td></tr>
+                ))}{drivers.filter((d) => d.contractId === view.id && !d.unitId).map((d) => (
+                  <tr key={d.id} className="border-t"><td className="p-2 text-slate-400">-</td><td className="p-2">Driver</td><td className="p-2">{d.name}</td></tr>
                 ))}</tbody>
               </table>
             </Card>

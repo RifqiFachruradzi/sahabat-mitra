@@ -4,8 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { useMemo } from "react";
 import type { CollectionKey, DataState, EclSettings, Settings } from "./types";
 import { buildSeed } from "./seed";
-import { DEFAULT_ECL, buildInvoiceViews, syncCostLines } from "./ar";
-import { defaultAcquisition } from "./vehicle";
+import { DEFAULT_ECL, buildInvoiceViews } from "./ar";
 
 const SEED_ECL: EclSettings = { ...DEFAULT_ECL, individual: { "cus-7": 75 } };
 
@@ -73,17 +72,12 @@ export const useStore = create<Store>()(
       name: "arms-sahabat-mitra-v1",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const st = persisted as Store;
-        if (version < 2 && st?.costStructures) {
-          // v2: cost structure memiliki harga perolehan kendaraan
-          st.costStructures = st.costStructures.map((cs) => {
-            if (cs.acquisition) return cs;
-            const unitType = st.quotations?.find((q) => q.id === cs.quotationId)?.items.find((i) => i.id === cs.quotationItemId)?.unitType ?? "";
-            return syncCostLines({ ...cs, acquisition: defaultAcquisition(unitType) });
-          });
-        }
+        // v3: model Prospect (pengajuan & review) dan Cost Structure (unit/driver) baru.
+        // Struktur lama tidak kompatibel, sehingga data diganti dengan data demo terbaru.
+        if (version < 3) return { ...st, ...buildSeed(), ecl: SEED_ECL } as Store;
         return st;
       },
     },

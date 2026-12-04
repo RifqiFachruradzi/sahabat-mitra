@@ -9,11 +9,13 @@ import { ItemsEditor } from "@/components/ItemsEditor";
 import { useLookup, useStore } from "@/lib/store";
 import { useQueryParam } from "@/lib/useQueryParam";
 import { useStaggerIn } from "@/lib/anim";
+import { costCalc } from "@/lib/ar";
+import { durationUnit, itemLabel } from "@/lib/kinds";
 import type { Quotation, QuotationStatus } from "@/lib/types";
 import { addDays, fmtDate, fmtIDR, nextNo, todayISO, uid } from "@/lib/format";
 
 const qTotal = (q: Quotation) => q.items.reduce((s, i) => s + i.qty * i.price * i.months, 0);
-const qMonthly = (q: Quotation) => q.items.reduce((s, i) => s + i.qty * i.price, 0);
+const qMonthly = (q: Quotation) => q.items.reduce((s, i) => s + (i.kind === "daily" ? 0 : i.qty * i.price), 0);
 
 export default function PenawaranPage() {
   const ref = useStaggerIn<HTMLDivElement>();
@@ -32,7 +34,12 @@ export default function PenawaranPage() {
     return {
       id: uid(), no: nextNo("QUO", quotations), dealId: d?.id, customerId: d?.customerId ?? custOpts[0]?.value ?? "",
       date: todayISO(), validUntil: addDays(todayISO(), 30), status: "draft", note: `Harga belum termasuk PPN ${settings.taxPct}%`,
-      items: [{ id: uid(), unitType: "Pickup", qty: 1, months: 12, price: 0, withDriver: false }],
+      items: d
+        ? d.items.map((it) => {
+            const cs = costStructures.find((c) => c.dealId === d.id && c.itemId === it.id);
+            return { id: uid(), kind: it.kind, unitType: it.unitType, qty: it.qty, months: it.duration, price: cs ? costCalc(cs).sellPrice : 0, sourceItemId: it.id };
+          })
+        : [{ id: uid(), kind: "unit", unitType: "Pickup", qty: 1, months: 12, price: 0 }],
     };
   };
 
@@ -45,10 +52,11 @@ export default function PenawaranPage() {
     const label = { sent: "Kirim ke customer", accepted: "Customer menerima", rejected: "Customer menolak", draft: "Draft" }[status];
     if (!(await ask(label, <>Penawaran <b>{q.no}</b> akan diubah statusnya.</>, { tone: status === "rejected" ? "danger" : "primary" }))) return;
     patch("quotations", q.id, { status });
-    if (q.dealId) {
-      if (status === "accepted") patch("deals", q.dealId, { stage: "won" });
-      if (status === "rejected") patch("deals", q.dealId, { stage: "lost" });
-      if (status === "sent") patch("deals", q.dealId, { stage: "negotiation" });
+    const d = deals.find((x) => x.id === q.dealId);
+    if (d && status !== "draft") {
+      const stage = status === "accepted" ? "won" : status === "rejected" ? "lost" : "quoted";
+      const action = status === "accepted" ? "Won" : status === "rejected" ? "Lost" : "Penawaran dikirim";
+      patch("deals", d.id, { stage, history: [...d.history, { date: todayISO(), action, note: q.no }] });
     }
     toast("Status penawaran diperbarui");
   };
@@ -70,8 +78,10 @@ export default function PenawaranPage() {
           { key: "m", header: "Nilai / Bulan", align: "right", render: (q) => fmtIDR(qMonthly(q)) },
           { key: "t", header: "Total Kontrak", align: "right", render: (q) => fmtIDR(qTotal(q)) },
           { key: "cs", header: "Cost Str.", align: "center", render: (q) => {
-            const n = costStructures.filter((c) => c.quotationId === q.id).length;
-            return <span className={n ? "text-emerald-600 font-semibold" : "text-slate-400"}>{n}/{q.items.length}</span>;
+            const d = deals.find((x) => x.id === q.dealId);
+            if (!d) return <span className="text-slate-300">-</span>;
+            const n = d.items.filter((it) => costStructures.some((c) => c.dealId === d.id && c.itemId === it.id)).length;
+            return <span className={n === d.items.length ? "font-semibold text-emerald-600" : "font-semibold text-amber-600"}>{n}/{d.items.length}</span>;
           } },
           { key: "s", header: "Status", render: (q) => <StatusBadge status={q.status} /> },
           { key: "a", header: "", align: "right", render: (q) => {
@@ -79,7 +89,7 @@ export default function PenawaranPage() {
             return (
               <div className="flex justify-end">
                 <IconButton icon={Printer} title="Cetak" onClick={() => setPrint(q)} />
-                <IconButton icon={Calculator} title="Cost Structure" tone="brand" onClick={() => router.push(`/cost-structure?q=${q.id}`)} />
+                {q.dealId && <IconButton icon={Calculator} title="Cost Structure" tone="brand" onClick={() => router.push(`/cost-structure?p=${q.dealId}`)} />}
                 {q.status === "draft" && <>
                   <IconButton icon={Pencil} title="Ubah" onClick={() => setEdit(structuredClone(q))} />
                   <IconButton icon={Send} title="Kirim" tone="brand" onClick={() => setStatus(q, "sent")} />
@@ -101,7 +111,9 @@ export default function PenawaranPage() {
           if (!edit) return;
           if (!edit.customerId || !edit.items.length) return toast("Customer & item wajib diisi", "error");
           if (edit.items.some((i) => i.qty <= 0)) return toast("Qty harus > 0", "error");
-          upsert("quotations", edit); toast("Penawaran tersimpan"); setEdit(null);
+          upsert("quotations", edit);
+          if (edit.dealId) patch("deals", edit.dealId, { estValue: qTotal(edit) });
+          toast("Penawaran tersimpan"); setEdit(null);
           if (dealParam) router.replace("/penawaran");
         }}>Simpan</Button></>}>
         {edit && (
@@ -113,7 +125,7 @@ export default function PenawaranPage() {
               <Field label="Referensi Prospect"><Select value={edit.dealId ?? ""} placeholder="-" options={deals.filter((d) => d.customerId === edit.customerId).map((d) => ({ value: d.id, label: d.no }))} onChange={(e) => setEdit({ ...edit, dealId: e.target.value || undefined })} /></Field>
             </div>
             <Field label="Customer" required><Select value={edit.customerId} options={custOpts} onChange={(e) => setEdit({ ...edit, customerId: e.target.value })} /></Field>
-            <ItemsEditor items={edit.items} withMonths onChange={(items) => setEdit({ ...edit, items: items.map((i) => ({ ...i, months: i.months ?? 12 })) })} />
+            <ItemsEditor items={edit.items} mode="quotation" onChange={(items) => setEdit({ ...edit, items: items.map((i) => ({ ...i, months: i.months ?? 12 })) })} />
             <Field label="Catatan / Syarat"><Textarea rows={2} value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></Field>
           </div>
         )}
@@ -132,9 +144,9 @@ export default function PenawaranPage() {
               <KV label="Berlaku Hingga">{fmtDate(print.validUntil)}</KV>
             </div>
             <table className="w-full border text-sm">
-              <thead className="bg-slate-50"><tr><th className="p-2 text-left">Unit</th><th className="p-2">Qty</th><th className="p-2">Durasi</th><th className="p-2 text-right">Harga/Bln</th><th className="p-2 text-right">Total</th></tr></thead>
+              <thead className="bg-slate-50"><tr><th className="p-2 text-left">Unit</th><th className="p-2">Qty</th><th className="p-2">Durasi</th><th className="p-2 text-right">Harga</th><th className="p-2 text-right">Total</th></tr></thead>
               <tbody>{print.items.map((i) => (
-                <tr key={i.id} className="border-t"><td className="p-2">{i.unitType}{i.withDriver ? " + Driver" : ""}</td><td className="p-2 text-center">{i.qty}</td><td className="p-2 text-center">{i.months} bln</td><td className="p-2 text-right">{fmtIDR(i.price)}</td><td className="p-2 text-right">{fmtIDR(i.price * i.qty * i.months)}</td></tr>
+                <tr key={i.id} className="border-t"><td className="p-2">{itemLabel(i)}</td><td className="p-2 text-center">{i.qty}</td><td className="p-2 text-center">{i.months} {durationUnit(i.kind)}</td><td className="p-2 text-right">{fmtIDR(i.price)}<span className="text-[10px] text-slate-400">/{i.kind === "daily" ? "hari" : "bln"}</span></td><td className="p-2 text-right">{fmtIDR(i.price * i.qty * i.months)}</td></tr>
               ))}</tbody>
               <tfoot><tr className="border-t font-bold"><td colSpan={4} className="p-2 text-right">Total Nilai Kontrak</td><td className="p-2 text-right">{fmtIDR(qTotal(print))}</td></tr></tfoot>
             </table>

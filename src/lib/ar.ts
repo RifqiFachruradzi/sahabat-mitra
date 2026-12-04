@@ -1,6 +1,7 @@
 import type {
-  Acquisition,
   BucketKey,
+  DriverCost,
+  UnitCost,
   Contract,
   CostStructure,
   DataState,
@@ -43,43 +44,93 @@ export const invoiceTax = (inv: Invoice) =>
   Math.round((invoiceSubtotal(inv) * inv.taxPct) / 100);
 export const invoiceTotal = (inv: Invoice) => invoiceSubtotal(inv) + invoiceTax(inv);
 
+/** Nilai kontrak per bulan (rental harian tidak termasuk) */
 export const contractMonthly = (c: Contract) =>
-  c.items.reduce((s, i) => s + i.qty * i.price, 0);
-export const contractUnits = (c: Contract) => c.items.reduce((s, i) => s + i.qty, 0);
+  c.items.reduce((s, i) => s + (i.kind === "daily" ? 0 : i.qty * i.price), 0);
+/** Jumlah unit yang perlu di-deploy (unit & rental harian) */
+export const contractUnits = (c: Contract) =>
+  c.items.reduce((s, i) => s + (i.kind === "driver" ? 0 : i.qty), 0);
+/** Jumlah driver yang perlu di-deploy */
+export const contractDrivers = (c: Contract) =>
+  c.items.reduce((s, i) => s + (i.kind === "driver" || i.withDriver ? i.qty : 0), 0);
 
-/** Rincian perhitungan harga perolehan kendaraan per unit */
-export function acquisitionCalc(a: Acquisition) {
-  const discount = Math.round((a.price * a.discountPct) / 100);
-  const afterDiscount = a.price - discount;
-  const ppnbm = Math.round((afterDiscount * a.ppnbmPct) / 100);
+const r1000 = (v: number) => Math.round(v / 1000) * 1000;
+
+/** Perhitungan cost structure unit per bulan */
+export function unitCostCalc(u: UnitCost, marginPct: number) {
+  const discount = Math.round((u.price * u.discountPct) / 100);
+  const afterDiscount = u.price - discount;
+  const ppnbm = Math.round((afterDiscount * u.ppnbmPct) / 100);
   const dpp = afterDiscount + ppnbm;
-  const ppn = Math.round((dpp * a.ppnPct) / 100);
-  const docs = a.basis === "OTR" ? a.docFee : 0;
-  const total = dpp + (a.ppnCapitalized ? ppn : 0) + docs;
-  const residual = Math.round((total * a.residualPct) / 100);
-  const depreciable = total - residual;
-  const life = Math.max(1, a.usefulLifeMonths);
-  const depMonthly = Math.round(depreciable / life / 1000) * 1000;
-  return { discount, afterDiscount, ppnbm, dpp, ppn, docs, total, residual, depreciable, depMonthly, invoiceTotal: dpp + ppn + docs };
-}
-
-/** Sinkronkan baris biaya otomatis (depresiasi & komponen berbasis %) dengan harga perolehan */
-export function syncCostLines(cs: CostStructure): CostStructure {
-  if (!cs.acquisition) return cs;
-  const c = acquisitionCalc(cs.acquisition);
+  const ppn = Math.round((dpp * u.ppnPct) / 100);
+  const docs = u.basis === "OTR" ? u.docFee : 0;
+  const acquisition = dpp + (u.ppnCapitalized ? ppn : 0) + docs;
+  const residual = Math.round((acquisition * u.residualPct) / 100);
+  const life = Math.max(1, u.usefulLifeMonths);
+  /** Rate depresiasi garis lurus per tahun (% dari harga perolehan) */
+  const depRate = ((100 - u.residualPct) / life) * 12;
+  const depreciation = r1000((acquisition - residual) / life);
+  /** Bunga atas rata-rata nilai investasi */
+  const interest = r1000((((acquisition + residual) / 2) * u.interestRate) / 100 / 12);
+  const insurance = r1000((acquisition * u.insuranceRate) / 100 / 12);
+  const service = r1000((acquisition * u.serviceRate) / 100 / 12);
+  const opex = r1000((acquisition * u.opexRate) / 100 / 12);
+  const cost = depreciation + interest + insurance + service + opex;
+  const price = r1000(cost / (1 - Math.min(90, marginPct) / 100));
+  const perDay = r1000(price / Math.max(1, u.workDays));
   return {
-    ...cs,
-    lines: cs.lines.map((l) => {
-      if (l.category === "depresiasi") return { ...l, pct: undefined, amount: c.depMonthly };
-      if (l.pct && l.pct > 0) return { ...l, amount: Math.round((c.total * l.pct) / 100 / 12 / 1000) * 1000 };
-      return l;
-    }),
+    discount, afterDiscount, ppnbm, dpp, ppn, docs, acquisition, residual, depRate,
+    components: [
+      { key: "dep", label: "Depresiasi", amount: depreciation },
+      { key: "int", label: "Interest", amount: interest },
+      { key: "ins", label: "Asuransi", amount: insurance },
+      { key: "svc", label: "Service", amount: service },
+      { key: "opex", label: "Opex", amount: opex },
+    ],
+    cost, margin: price - cost, price, perDay,
   };
 }
 
-export const costTotal = (cs: CostStructure) => cs.lines.reduce((s, l) => s + l.amount, 0);
-export const costPrice = (cs: CostStructure) =>
-  Math.round(costTotal(cs) / (1 - cs.marginPct / 100) / 1000) * 1000;
+/** Perhitungan cost structure driver per orang per bulan */
+export function driverCostCalc(d: DriverCost, marginPct: number) {
+  const bpjs = r1000((d.baseWage * d.bpjsPct) / 100);
+  const uniform = r1000(d.uniformPerYear / 12);
+  const idCard = r1000(d.idCardPerYear / 12);
+  const tool = r1000(d.toolPerYear / 12);
+  const subtotal = d.baseWage + bpjs + d.attendanceAllowance + d.phoneAllowance + uniform + idCard + tool;
+  const overhead = r1000((subtotal * d.overheadPct) / 100);
+  const interestTop = r1000((((subtotal + overhead) * d.interestTopRate) / 100) * (d.topDays / 365));
+  const cost = subtotal + overhead + interestTop;
+  const price = r1000(cost / (1 - Math.min(90, marginPct) / 100));
+  return {
+    components: [
+      { key: "wage", label: `Upah (${d.wageType}${d.region ? " " + d.region : ""})`, amount: d.baseWage },
+      { key: "bpjs", label: `BPJS ${d.bpjsPct}%`, amount: bpjs },
+      { key: "att", label: "Tunjangan Kehadiran", amount: d.attendanceAllowance },
+      { key: "phone", label: "Tunjangan Pulsa", amount: d.phoneAllowance },
+      { key: "uni", label: "Seragam", amount: uniform },
+      { key: "id", label: "ID Card", amount: idCard },
+      { key: "tool", label: "Tool", amount: tool },
+      { key: "oh", label: `Overhead ${d.overheadPct}%`, amount: overhead },
+      { key: "top", label: `Interest TOP (${d.topDays} hari)`, amount: interestTop },
+    ],
+    subtotal, cost, margin: price - cost, price,
+  };
+}
+
+/** Ringkasan biaya & harga jual sebuah cost structure */
+export function costCalc(cs: CostStructure) {
+  if (cs.unit) {
+    const c = unitCostCalc(cs.unit, cs.marginPct);
+    const daily = cs.kind === "daily";
+    return { cost: c.cost, price: c.price, sellPrice: daily ? c.perDay : c.price, per: daily ? "hari" : "bulan" };
+  }
+  if (cs.driver) {
+    const c = driverCostCalc(cs.driver, cs.marginPct);
+    return { cost: c.cost, price: c.price, sellPrice: c.price, per: "bulan" };
+  }
+  return { cost: 0, price: 0, sellPrice: 0, per: "bulan" };
+}
 
 export const paymentAllocated = (p: Payment) =>
   p.allocations.reduce((s, a) => s + a.amount, 0);

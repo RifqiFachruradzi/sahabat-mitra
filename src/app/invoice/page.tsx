@@ -7,6 +7,7 @@ import { Flow } from "@/components/Flow";
 import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
 import { useOptions } from "@/lib/options";
 import { useStaggerIn } from "@/lib/anim";
+import { itemLabel } from "@/lib/kinds";
 import { invoiceSubtotal, invoiceTax, invoiceTotal, type InvoiceView } from "@/lib/ar";
 import type { Invoice, InvoiceLine } from "@/lib/types";
 import { addDays, fmtCompact, fmtDate, fmtIDR, fmtPeriod, nextNo, todayISO, uid } from "@/lib/format";
@@ -59,7 +60,11 @@ export default function InvoicePage() {
         id: uid(), no: nextNo("INV", list, date), customerId: k.customerId, contractId: k.id, segmentId: k.segmentId,
         date, dueDate: addDays(date, k.termDays), period, taxPct: settings.taxPct, status: "draft", note: `Tagihan sewa periode ${fmtPeriod(period)}`, writeOff: 0,
         lines: [
-          ...k.items.map((it): InvoiceLine => ({ id: uid(), description: `Sewa ${it.unitType}${it.withDriver ? " + driver" : ""} - ${fmtPeriod(period)}`, qty: it.qty, price: it.price, source: "rental" })),
+          ...k.items
+            .filter((it) => it.kind !== "daily" || k.startDate.slice(0, 7) === period)
+            .map((it): InvoiceLine => it.kind === "daily"
+              ? { id: uid(), description: `${itemLabel(it)} (${it.qty} unit × ${it.days ?? 1} hari)`, qty: it.qty * (it.days ?? 1), price: it.price, source: "rental" }
+              : { id: uid(), description: `${itemLabel(it)} - ${fmtPeriod(period)}`, qty: it.qty, price: it.price, source: it.kind === "driver" ? "driver" : "rental" }),
           ...ocs.map((o): InvoiceLine => ({ id: uid(), description: `${o.category} (${o.no})`, qty: 1, price: o.amount, source: "other", refId: o.id })),
         ],
       };
