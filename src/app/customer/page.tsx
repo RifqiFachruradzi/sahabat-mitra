@@ -106,7 +106,7 @@ export default function CustomerPage() {
         columns={[
           { key: "code", header: "Kode", render: (c) => <span className="font-mono text-xs font-semibold text-slate-600">{c.code}</span> },
           { key: "name", header: "Customer", render: (c) => (
-            <div><div className="font-medium text-slate-800">{c.name}{c.history[0]?.action === "Registrasi online" && <span className="ml-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">Daftar online</span>}</div><div className="text-xs text-slate-500">{c.city} &middot; NPWP {c.npwp || "-"}</div></div>
+            <div><div className="font-medium text-slate-800">{c.name}{c.history[0]?.action === "Registrasi online" && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Daftar online</span>}</div><div className="text-xs text-slate-500">{c.city} &middot; NPWP {c.npwp || "-"}</div></div>
           ) },
           { key: "seg", header: "Segmen", render: (c) => lk.segment.get(c.segmentId)?.code ?? "-" },
           { key: "term", header: "Jatuh Tempo", align: "right", render: (c) => `${c.termDays} hari` },

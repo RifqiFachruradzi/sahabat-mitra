@@ -113,7 +113,7 @@ export default function DeploymentPage() {
                   );
                 })}
                 {looseDrivers.map((d) => (
-                  <tr key={d.id} className="border-t border-slate-100 bg-sky-50/40">
+                  <tr key={d.id} className="border-t border-slate-100 bg-slate-50">
                     <td className="p-3 text-xs text-slate-400">Tanpa unit</td>
                     <td className="p-3">Jasa Driver</td>
                     <td className="p-3"><span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5 text-slate-400" />{d.name}</span></td>

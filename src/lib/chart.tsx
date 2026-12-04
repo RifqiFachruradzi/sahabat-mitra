@@ -1,6 +1,6 @@
-/** Palet grafik tervalidasi (CVD-safe, urutan tetap) */
-export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
-export const SEQ = "#257de0";
+/** Palet grafik (urutan tetap). Seri utama abu-abu grafit, sesuai warna aksen aplikasi. */
+export const SERIES = ["#52525b", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+export const SEQ = "#52525b";
 export const AXIS = { fill: "#64748b", fontSize: 11 };
 export const GRID = "#f1f5f9";
 export const csvDownload = (name: string, rows: (string | number)[][]) => {

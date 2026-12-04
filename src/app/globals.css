@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Aksen tunggal: biru korporat (navy). Netral memakai skala slate bawaan. */
-  --color-brand-50: #f1f5fd;
-  --color-brand-100: #e1e9fa;
-  --color-brand-200: #c5d4f4;
-  --color-brand-300: #9bb4ea;
-  --color-brand-400: #6b8cdc;
-  --color-brand-500: #4669cc;
-  --color-brand-600: #2f50b4;
-  --color-brand-700: #274193;
-  --color-brand-800: #233778;
-  --color-brand-900: #1f2f61;
-  --color-brand-950: #141d3b;
+  /* Aksen tunggal: abu-abu grafit. Netral memakai skala slate bawaan. */
+  --color-brand-50: #f6f6f7;
+  --color-brand-100: #ebebed;
+  --color-brand-200: #d6d6da;
+  --color-brand-300: #b4b4bb;
+  --color-brand-400: #8b8b94;
+  --color-brand-500: #6b6b74;
+  --color-brand-600: #52525b;
+  --color-brand-700: #3f3f46;
+  --color-brand-800: #2e2e33;
+  --color-brand-900: #202024;
+  --color-brand-950: #141416;
   --color-sidebar: #ffffff;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

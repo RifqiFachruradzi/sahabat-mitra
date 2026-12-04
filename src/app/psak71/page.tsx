@@ -151,7 +151,7 @@ export default function Psak71Page() {
           { key: "r", header: "Saldo Cadangan", align: "right", render: (p) => <b>{fmtIDR(p.required)}</b> },
         ]} />
 
-      <div data-anim className="mt-5 flex gap-3 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+      <div data-anim className="mt-5 flex gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
         <Info className="h-5 w-5 shrink-0" />
         <div>
           <b>Metodologi.</b> PSAK 71 paragraf 5.5.15 mengizinkan pendekatan sederhana untuk piutang usaha tanpa komponen pendanaan signifikan: cadangan diukur sebesar ECL sepanjang umur (lifetime ECL). Loss rate historis per bucket diturunkan dari analisis roll-rate/net flow 3-5 tahun terakhir, lalu disesuaikan dengan informasi forward-looking. Customer dengan bukti objektif gagal bayar (credit-impaired, mis. diblokir/restrukturisasi) dinilai secara individual.

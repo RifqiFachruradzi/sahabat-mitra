@@ -6,7 +6,7 @@ import { itemLabel } from "./kinds";
 
 /** Master segment / bisnis area (referensi, bukan transaksi). */
 export const SEGMENTS: Segment[] = [
-  { id: "seg-log", code: "LOG", name: "Logistik & Distribusi", description: "Armada distribusi barang & last-mile", color: "#257de0" },
+  { id: "seg-log", code: "LOG", name: "Logistik & Distribusi", description: "Armada distribusi barang & last-mile", color: "#52525b" },
   { id: "seg-min", code: "MIN", name: "Pertambangan & Energi", description: "Kendaraan operasional site tambang", color: "#f47230" },
   { id: "seg-mfg", code: "MFG", name: "Manufaktur", description: "Kendaraan operasional pabrik & karyawan", color: "#00b894" },
   { id: "seg-fin", code: "FIN", name: "Korporasi & Keuangan", description: "Kendaraan eksekutif & pool kantor", color: "#f2a600" },

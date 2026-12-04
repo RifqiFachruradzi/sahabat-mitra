@@ -12,7 +12,7 @@ import { costCalc, driverCostCalc, unitCostCalc } from "@/lib/ar";
 import type { CostStructure, Deal, DriverCost, PriceBasis, ProspectItem, UnitCost, WageType } from "@/lib/types";
 import { fmtDate, fmtIDR, nextNo, todayISO, uid } from "@/lib/format";
 
-const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#64748b", "#7c3aed", "#0e3d7e"];
+const COLORS = ["#52525b", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#64748b", "#7c3aed", "#a1a1aa"];
 const fmtLife = (m: number) => `${m} bln (${(m / 12).toLocaleString("id-ID", { maximumFractionDigits: 1 })} thn)`;
 const pct = (v: number, base: number) => (base ? ((v / base) * 100).toFixed(1) : "0.0") + "%";
 

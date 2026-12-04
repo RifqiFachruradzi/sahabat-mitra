@@ -27,7 +27,7 @@ export function AuthLayout({ audience, children }: { audience: Audience | "admin
   const points = audience === "admin" ? ["Kelola prospect, kontrak & invoice", "Monitoring aging AR & cadangan PSAK 71", "Verifikasi pelanggan & vendor"] : AUDIENCE[audience].points;
   return (
     <div ref={ref} className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-brand-950 p-12 text-white lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-brand-800 p-12 text-white lg:flex lg:flex-col">
         <div data-anim className="relative flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/15">
             <Landmark className="h-[18px] w-[18px]" />

@@ -198,7 +198,7 @@ export function Badge({ tone = "slate", children }: { tone?: Tone; children: Rea
           emerald: "bg-white text-emerald-700 ring-emerald-200",
           amber: "bg-white text-amber-700 ring-amber-200",
           rose: "bg-white text-red-700 ring-red-200",
-          sky: "bg-white text-sky-700 ring-sky-200",
+          sky: "bg-slate-50 text-slate-700 ring-slate-300",
           violet: "bg-white text-violet-700 ring-violet-200",
         }[tone],
       )}
