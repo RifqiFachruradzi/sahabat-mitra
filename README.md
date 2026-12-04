@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:3000. Data demo dimuat otomatis; dapat di-reset atau dikosongkan di menu **Pengaturan**.
+Buka http://localhost:3000. Data awal berisi satu contoh alur lengkap (pengajuan PT Contoh Logistik Nusantara sampai invoice lunas & clear); dapat dimuat ulang atau dikosongkan di menu **Pengaturan**.
 
 ## Deploy ke Vercel
 

@@ -25,8 +25,8 @@ export default function PengaturanPage() {
           <div className="space-y-4 text-sm text-slate-600">
             <p className="flex gap-2"><Database className="h-4 w-4 shrink-0 text-slate-400" />Data tersimpan di browser (localStorage). Untuk penggunaan multi-user, hubungkan ke database (mis. PostgreSQL / Supabase) melalui API route.</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" icon={RefreshCcw} onClick={async () => { if (await ask("Muat ulang data demo?", "Seluruh data saat ini akan diganti dengan data contoh.", { tone: "warning" })) { resetDemo(); toast("Data demo dimuat"); } }}>Muat Data Demo</Button>
-              <Button variant="danger" icon={Eraser} onClick={async () => { if (await ask("Kosongkan semua data?", "Seluruh transaksi & master data akan dihapus.", { tone: "danger" })) { clearAll(); toast("Data dikosongkan"); } }}>Kosongkan Data</Button>
+              <Button variant="secondary" icon={RefreshCcw} onClick={async () => { if (await ask("Muat ulang data contoh?", "Seluruh data saat ini akan diganti dengan satu contoh alur lengkap: pengajuan sampai AR lunas.", { tone: "warning" })) { resetDemo(); toast("Data contoh dimuat"); } }}>Muat Data Contoh</Button>
+              <Button variant="danger" icon={Eraser} onClick={async () => { if (await ask("Kosongkan semua data?", "Seluruh transaksi & master data akan dihapus (master segment tetap).", { tone: "danger" })) { clearAll(); toast("Data dikosongkan"); } }}>Kosongkan Data</Button>
             </div>
           </div>
         </Card>

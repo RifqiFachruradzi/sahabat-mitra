@@ -3,10 +3,10 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useMemo } from "react";
 import type { CollectionKey, DataState, EclSettings, Settings } from "./types";
-import { buildSeed } from "./seed";
+import { buildSeed, SEGMENTS } from "./seed";
 import { DEFAULT_ECL, buildInvoiceViews } from "./ar";
 
-const SEED_ECL: EclSettings = { ...DEFAULT_ECL, individual: { "cus-7": 75 } };
+const SEED_ECL: EclSettings = { ...DEFAULT_ECL, individual: {} };
 
 type Item<K extends CollectionKey> = DataState[K][number];
 
@@ -66,18 +66,19 @@ export const useStore = create<Store>()(
       setEcl: (ecl) => set({ ecl }),
       setSettings: (settings) => set({ settings }),
       resetDemo: () => set({ ...buildSeed(), ecl: SEED_ECL }),
-      clearAll: () => set({ ...empty, ecl: DEFAULT_ECL }),
+      clearAll: () => set({ ...empty, segments: SEGMENTS, ecl: DEFAULT_ECL }),
     }),
     {
       name: "arms-sahabat-mitra-v1",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const st = persisted as Store;
         // v3: model Prospect (pengajuan & review) dan Cost Structure (unit/driver) baru.
         // Struktur lama tidak kompatibel, sehingga data diganti dengan data demo terbaru.
-        if (version < 3) return { ...st, ...buildSeed(), ecl: SEED_ECL } as Store;
+        // v4: data dikosongkan, diganti satu contoh alur lengkap (pengajuan -> AR lunas).
+        if (version < 4) return { ...st, ...buildSeed(), ecl: SEED_ECL } as Store;
         return st;
       },
     },
