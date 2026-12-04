@@ -35,7 +35,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Sales & Kontrak",
     items: [
-      { href: "/deal", label: "Deal Customer", icon: Handshake },
+      { href: "/prospect", label: "Prospect", icon: Handshake },
       { href: "/penawaran", label: "Penawaran", icon: FileText },
       { href: "/cost-structure", label: "Cost Structure", icon: Calculator },
       { href: "/kontrak", label: "Kontrak", icon: FileSignature },

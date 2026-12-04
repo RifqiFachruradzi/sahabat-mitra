@@ -1,6 +1,6 @@
 # Sahabat Mitra — Account Receivable Management System (ARMS)
 
-Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Deal Customer → Penawaran → Cost Structure → Kontrak → Deploy Unit & Driver → Other Cost → Invoice → Retur → Pembayaran → Pelunasan & Clear AR**, lengkap dengan **Aging AR**, **cadangan PSAK 71 (ECL)**, **Dashboard**, dan analisa **Segmen / Bisnis Area**.
+Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Prospect → Penawaran → Cost Structure → Kontrak → Deploy Unit & Driver → Other Cost → Invoice → Retur → Pembayaran → Pelunasan & Clear AR**, lengkap dengan **Aging AR**, **cadangan PSAK 71 (ECL)**, **Dashboard**, dan analisa **Segmen / Bisnis Area**.
 
 ## Teknologi
 
@@ -18,7 +18,7 @@ Aplikasi manajemen piutang untuk perusahaan sewa kendaraan: mulai dari **Deal Cu
 - **Dashboard** — total piutang, overdue, DSO, penerimaan, ECL, utilisasi unit, pipeline, grafik penagihan vs penerimaan, umur piutang, top debitur.
 - **Master Data Customer** — input, approve, **reject** & **block / unblock** dengan alasan & riwayat; termin **jatuh tempo** (NET hari) & credit limit.
 - **Segmen / Bisnis Area**, **Unit**, **Driver** (masa berlaku SIM, penugasan).
-- **Deal** (pipeline board) → **Penawaran** (cetak) → **Cost Structure** (margin & harga saran, terapkan ke penawaran) → **Kontrak**.
+- **Prospect** (pipeline board) → **Penawaran** (cetak) → **Cost Structure** (margin & harga saran, terapkan ke penawaran) → **Kontrak**.
 - **Deploy Unit & Driver** ke kontrak, penarikan unit, log deployment.
 - **Other Cost** — reimbursable (otomatis masuk invoice) atau internal.
 - **Invoice** — generate bulanan dari kontrak aktif, invoice manual, posting (cek block & credit limit), batal.

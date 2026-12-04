@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ChevronRight, Handshake, FileText, Calculator, FileSignature, Truck, ReceiptText, Undo2, Banknote, CircleCheckBig } from "lucide-react";
 
 const STEPS = [
-  { href: "/deal", label: "Deal", icon: Handshake },
+  { href: "/prospect", label: "Prospect", icon: Handshake },
   { href: "/penawaran", label: "Penawaran", icon: FileText },
   { href: "/cost-structure", label: "Cost Structure", icon: Calculator },
   { href: "/kontrak", label: "Kontrak", icon: FileSignature },

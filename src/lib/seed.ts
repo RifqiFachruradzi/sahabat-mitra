@@ -142,7 +142,7 @@ export function buildSeed(): DataState {
     const dealDate = addDays(start, -45);
     const deal: Deal = {
       id: id("deal-"),
-      no: nextNo("DEAL", deals, dealDate),
+      no: nextNo("PRS", deals, dealDate),
       customerId: c.id,
       title: `Sewa armada ${cd.items.map((x) => ut(x[0])).join(" & ")}`,
       estValue: cd.items.reduce((s, x) => s + x[1] * x[2], 0) * cd.months,
@@ -238,7 +238,7 @@ export function buildSeed(): DataState {
   ];
   pipe.forEach(([ci, title, val, stage], i) => {
     const date = addDays(today, -20 + i * 3);
-    const d: Deal = { id: id("deal-"), no: nextNo("DEAL", deals, date), customerId: customers[ci].id, title, estValue: val, stage, date, owner: ["Andi (Sales)", "Bella (Sales)", "Chandra (KAM)"][i % 3], note: "" };
+    const d: Deal = { id: id("deal-"), no: nextNo("PRS", deals, date), customerId: customers[ci].id, title, estValue: val, stage, date, owner: ["Andi (Sales)", "Bella (Sales)", "Chandra (KAM)"][i % 3], note: "" };
     deals.push(d);
     if (stage === "negotiation") {
       const qd = addDays(date, 2);

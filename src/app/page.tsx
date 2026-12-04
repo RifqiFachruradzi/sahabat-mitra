@@ -64,7 +64,7 @@ export default function Dashboard() {
         <Stat icon={ShieldAlert} label="Cadangan ECL (PSAK 71)" value={eclRes.total} format={fmtCompact} tone="amber" hint={eclPostings.length ? `Terposting ${fmtCompact(eclPostings[eclPostings.length - 1].required)}` : "Belum diposting"} />
         <Stat icon={FileSignature} label="Kontrak Aktif" value={activeK.length} format={(v) => `${Math.round(v)}`} tone="violet" hint={`Nilai ${fmtCompact(activeK.reduce((s, k) => s + contractMonthly(k), 0))}/bulan`} />
         <Stat icon={CarFront} label="Utilisasi Unit" value={util} format={(v) => `${v.toFixed(0)}%`} tone="brand" hint={`${units.filter((u) => u.status === "deployed").length} dari ${units.length} unit deployed`} />
-        <Stat icon={Handshake} label="Pipeline Deal" value={pipeline.reduce((s, d) => s + d.estValue, 0)} format={fmtCompact} tone="sky" hint={`${pipeline.length} peluang terbuka${pendingCust ? ` · ${pendingCust} customer pending` : ""}`} />
+        <Stat icon={Handshake} label="Pipeline Prospect" value={pipeline.reduce((s, d) => s + d.estValue, 0)} format={fmtCompact} tone="sky" hint={`${pipeline.length} prospek terbuka${pendingCust ? ` · ${pendingCust} customer pending` : ""}`} />
       </div>
 
       <div className="mb-5 grid gap-5 xl:grid-cols-3">

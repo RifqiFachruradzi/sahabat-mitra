@@ -63,7 +63,7 @@ export default function PenawaranPage() {
       <DataTable rows={rows} search={(q) => `${q.no} ${lk.customer.get(q.customerId)?.name}`}
         toolbar={<Tabs value={tab} onChange={setTab} tabs={[{ value: "all", label: "Semua" }, { value: "draft", label: "Draft" }, { value: "sent", label: "Terkirim" }, { value: "accepted", label: "Diterima" }, { value: "rejected", label: "Ditolak" }]} />}
         columns={[
-          { key: "no", header: "No. Penawaran", render: (q) => <div><div className="font-mono text-xs font-semibold">{q.no}</div><div className="text-[11px] text-slate-400">{deals.find((d) => d.id === q.dealId)?.no ?? "Tanpa deal"}</div></div> },
+          { key: "no", header: "No. Penawaran", render: (q) => <div><div className="font-mono text-xs font-semibold">{q.no}</div><div className="text-[11px] text-slate-400">{deals.find((d) => d.id === q.dealId)?.no ?? "Tanpa prospect"}</div></div> },
           { key: "d", header: "Tanggal", render: (q) => <div><div>{fmtDate(q.date)}</div><div className="text-[11px] text-slate-400">s/d {fmtDate(q.validUntil)}</div></div> },
           { key: "c", header: "Customer", render: (q) => lk.customer.get(q.customerId)?.name },
           { key: "u", header: "Unit", align: "right", render: (q) => q.items.reduce((s, i) => s + i.qty, 0) },
@@ -110,7 +110,7 @@ export default function PenawaranPage() {
               <Field label="No. Penawaran"><Input value={edit.no} disabled /></Field>
               <Field label="Tanggal"><Input type="date" value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /></Field>
               <Field label="Berlaku s/d"><Input type="date" value={edit.validUntil} onChange={(e) => setEdit({ ...edit, validUntil: e.target.value })} /></Field>
-              <Field label="Referensi Deal"><Select value={edit.dealId ?? ""} placeholder="-" options={deals.filter((d) => d.customerId === edit.customerId).map((d) => ({ value: d.id, label: d.no }))} onChange={(e) => setEdit({ ...edit, dealId: e.target.value || undefined })} /></Field>
+              <Field label="Referensi Prospect"><Select value={edit.dealId ?? ""} placeholder="-" options={deals.filter((d) => d.customerId === edit.customerId).map((d) => ({ value: d.id, label: d.no }))} onChange={(e) => setEdit({ ...edit, dealId: e.target.value || undefined })} /></Field>
             </div>
             <Field label="Customer" required><Select value={edit.customerId} options={custOpts} onChange={(e) => setEdit({ ...edit, customerId: e.target.value })} /></Field>
             <ItemsEditor items={edit.items} withMonths onChange={(items) => setEdit({ ...edit, items: items.map((i) => ({ ...i, months: i.months ?? 12 })) })} />

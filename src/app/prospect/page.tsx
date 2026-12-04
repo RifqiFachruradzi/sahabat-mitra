@@ -19,7 +19,7 @@ const STAGES: { key: DealStage; label: string; color: string }[] = [
   { key: "lost", label: "Lost", color: "bg-rose-500" },
 ];
 
-export default function DealPage() {
+export default function ProspectPage() {
   const [mode, setMode] = useState<"board" | "list">("board");
   const ref = useStaggerIn<HTMLDivElement>([mode]);
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function DealPage() {
   const { ask, node } = useConfirm();
   const custOpts = customers.filter((c) => c.status === "active" || c.status === "pending").map((c) => ({ value: c.id, label: `${c.code} - ${c.name}${c.status === "pending" ? " (pending)" : ""}` }));
 
-  const blank = (): Deal => ({ id: uid(), no: nextNo("DEAL", deals), customerId: custOpts[0]?.value ?? "", title: "", estValue: 0, stage: "lead", date: todayISO(), owner: "", note: "" });
+  const blank = (): Deal => ({ id: uid(), no: nextNo("PRS", deals), customerId: custOpts[0]?.value ?? "", title: "", estValue: 0, stage: "lead", date: todayISO(), owner: "", note: "" });
 
   const card = (d: Deal) => {
     const hasQ = quotations.some((q) => q.dealId === d.id);
@@ -45,8 +45,8 @@ export default function DealPage() {
           <span className="font-bold text-brand-700">{fmtCompact(d.estValue)}</span>
           <span className="text-slate-400">{d.owner}</span>
         </div>
-        <div className="mt-2 flex gap-1">
-          <Select className="!h-7 !py-0 text-xs" value={d.stage} options={STAGES.map((s) => ({ value: s.key, label: s.label }))}
+        <div className="mt-2 flex flex-wrap gap-1">
+          <Select className="!h-7 min-w-[7rem] flex-1 !py-0 text-xs" value={d.stage} options={STAGES.map((s) => ({ value: s.key, label: s.label }))}
             onChange={(e) => { patch("deals", d.id, { stage: e.target.value as DealStage }); toast("Stage diperbarui"); }} />
           {(d.stage === "negotiation" || d.stage === "qualified" || d.stage === "won") && !hasQ && (
             <Button size="sm" variant="secondary" icon={FileText} onClick={() => router.push(`/penawaran?deal=${d.id}`)}>Penawaran</Button>
@@ -58,15 +58,15 @@ export default function DealPage() {
 
   return (
     <div ref={ref}>
-      <PageHeader icon={Handshake} title="Deal Customer" description="Pipeline peluang penjualan hingga deal disepakati"
+      <PageHeader icon={Handshake} title="Prospect" description="Pipeline prospek penjualan hingga deal disepakati"
         actions={<>
           <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
             <IconButton icon={LayoutGrid} title="Board" tone={mode === "board" ? "brand" : "slate"} onClick={() => setMode("board")} />
             <IconButton icon={List} title="List" tone={mode === "list" ? "brand" : "slate"} onClick={() => setMode("list")} />
           </div>
-          <Button icon={Plus} onClick={() => setEdit(blank())}>Deal Baru</Button>
+          <Button icon={Plus} onClick={() => setEdit(blank())}>Prospect Baru</Button>
         </>} />
-      <Flow active="/deal" />
+      <Flow active="/prospect" />
       {mode === "board" ? (
         <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
           {STAGES.map((s) => {
@@ -88,7 +88,7 @@ export default function DealPage() {
       ) : (
         <DataTable rows={[...deals].reverse()} search={(d) => `${d.no} ${d.title} ${lk.customer.get(d.customerId)?.name}`}
           columns={[
-            { key: "no", header: "No. Deal", render: (d) => <span className="font-mono text-xs">{d.no}</span> },
+            { key: "no", header: "No. Prospect", render: (d) => <span className="font-mono text-xs">{d.no}</span> },
             { key: "date", header: "Tanggal", render: (d) => fmtDate(d.date) },
             { key: "c", header: "Customer", render: (d) => lk.customer.get(d.customerId)?.name },
             { key: "t", header: "Judul", render: (d) => d.title },
@@ -98,21 +98,21 @@ export default function DealPage() {
               <div className="flex justify-end">
                 <IconButton icon={Pencil} title="Ubah" onClick={() => setEdit({ ...d })} />
                 <IconButton icon={Trash2} title="Hapus" tone="rose" onClick={async () => {
-                  if (quotations.some((q) => q.dealId === d.id)) return toast("Deal sudah memiliki penawaran", "error");
-                  if (await ask("Hapus deal?", d.title, { tone: "danger" })) remove("deals", d.id);
+                  if (quotations.some((q) => q.dealId === d.id)) return toast("Prospect sudah memiliki penawaran", "error");
+                  if (await ask("Hapus prospect?", d.title, { tone: "danger" })) remove("deals", d.id);
                 }} />
               </div>
             ) },
           ]} />
       )}
-      <Modal open={!!edit} onClose={() => setEdit(null)} title="Deal Customer"
+      <Modal open={!!edit} onClose={() => setEdit(null)} title="Prospect"
         footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Batal</Button><Button onClick={() => {
           if (!edit?.title || !edit.customerId) return toast("Customer & judul wajib diisi", "error");
           upsert("deals", edit); toast("Deal tersimpan"); setEdit(null);
         }}>Simpan</Button></>}>
         {edit && (
           <div className="grid grid-cols-2 gap-4">
-            <Field label="No. Deal"><Input value={edit.no} disabled /></Field>
+            <Field label="No. Prospect"><Input value={edit.no} disabled /></Field>
             <Field label="Tanggal"><Input type="date" value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /></Field>
             <Field label="Customer" required className="col-span-2" hint="Customer harus terdaftar di master data (status aktif / pending)">
               <Select value={edit.customerId} options={custOpts} placeholder="Pilih customer" onChange={(e) => setEdit({ ...edit, customerId: e.target.value })} />
