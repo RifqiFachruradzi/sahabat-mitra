@@ -15,6 +15,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
+  const companyName = useStore((s) => s.settings.companyName);
+  const brand = companyName.trim() || "AR Management";
+
+  useEffect(() => {
+    if (ready) document.title = `${brand} - Account Receivable Management System`;
+  }, [ready, brand, pathname]);
 
   useEffect(() => {
     Promise.resolve(useStore.persist.rehydrate()).then(() => setReady(true));
@@ -42,14 +48,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
         )}
       >
         <div className="flex h-16 items-center gap-3 border-b border-white/5 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-900/40">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-900/40">
             <Landmark className="h-5 w-5" />
           </div>
-          <div className="leading-tight">
-            <div className="text-sm font-bold text-white">Sahabat Mitra</div>
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-sm font-bold text-white" title={brand}>{ready ? brand : "\u00a0"}</div>
             <div className="text-[11px] text-slate-400">AR Management System</div>
           </div>
-          <button className="ml-auto lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu">
+          <button className="shrink-0 lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu">
             <PanelLeftClose className="h-5 w-5" />
           </button>
         </div>

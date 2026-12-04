@@ -16,7 +16,7 @@ export default function PengaturanPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Profil Perusahaan">
           <div className="space-y-4">
-            <Field label="Nama Perusahaan"><Input value={s.companyName} onChange={(e) => setS({ ...s, companyName: e.target.value })} /></Field>
+            <Field label="Nama Perusahaan"><Input value={s.companyName} onChange={(e) => setS({ ...s, companyName: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Ditampilkan di sidebar, judul tab browser, invoice dan surat penawaran.</p></Field>
             <Field label="Tarif PPN default (%)"><NumberInput value={s.taxPct} onChange={(v) => setS({ ...s, taxPct: v })} /></Field>
             <Button icon={Save} onClick={() => { setSettings(s); toast("Pengaturan disimpan"); }}>Simpan</Button>
           </div>
