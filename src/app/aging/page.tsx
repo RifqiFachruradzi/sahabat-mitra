@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/status";
 import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
 import { useStaggerIn } from "@/lib/anim";
 import { BUCKETS, agingByCustomer, bucketTotals, type AgingRow } from "@/lib/ar";
-import { AXIS, GRID, SEQ, csvDownload } from "@/lib/chart";
+import { AXIS, TOOLTIP_STYLE, GRID, SEQ, csvDownload } from "@/lib/chart";
 import { fmtCompact, fmtDate, fmtIDR, todayISO, fmtAxis } from "@/lib/format";
 
 export default function AgingPage() {
@@ -57,7 +57,7 @@ export default function AgingPage() {
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={fmtAxis} width={56} />
-              <Tooltip cursor={{ fill: "#f1f5f9" }} formatter={(v) => [fmtIDR(Number(v)), "Outstanding"]} />
+              <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [fmtIDR(Number(v)), "Outstanding"]} />
               <Bar dataKey="value" fill={SEQ} radius={[4, 4, 0, 0]} maxBarSize={56} animationDuration={900} label={{ position: "top", fontSize: 10, fill: "#475569", formatter: (v: unknown) => (Number(v) ? fmtCompact(Number(v)).replace("Rp ", "") : "") }} />
             </BarChart>
           </ResponsiveContainer>

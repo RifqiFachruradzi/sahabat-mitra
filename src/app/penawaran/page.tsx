@@ -136,7 +136,7 @@ export default function PenawaranPage() {
         {print && (
           <div className="space-y-5 text-sm">
             <div className="flex justify-between border-b pb-4">
-              <div><div className="text-lg font-bold text-brand-700">{settings.companyName}</div><div className="text-slate-500">Surat Penawaran Harga Sewa Kendaraan</div></div>
+              <div><div className="text-lg font-semibold text-brand-700">{settings.companyName}</div><div className="text-slate-500">Surat Penawaran Harga Sewa Kendaraan</div></div>
               <div className="text-right"><div className="font-mono font-semibold">{print.no}</div><div className="text-slate-500">{fmtDate(print.date)}</div></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -148,7 +148,7 @@ export default function PenawaranPage() {
               <tbody>{print.items.map((i) => (
                 <tr key={i.id} className="border-t"><td className="p-2">{itemLabel(i)}</td><td className="p-2 text-center">{i.qty}</td><td className="p-2 text-center">{i.months} {durationUnit(i.kind)}</td><td className="p-2 text-right">{fmtIDR(i.price)}<span className="text-[10px] text-slate-400">/{i.kind === "daily" ? "hari" : "bln"}</span></td><td className="p-2 text-right">{fmtIDR(i.price * i.qty * i.months)}</td></tr>
               ))}</tbody>
-              <tfoot><tr className="border-t font-bold"><td colSpan={4} className="p-2 text-right">Total Nilai Kontrak</td><td className="p-2 text-right">{fmtIDR(qTotal(print))}</td></tr></tfoot>
+              <tfoot><tr className="border-t font-semibold"><td colSpan={4} className="p-2 text-right">Total Nilai Kontrak</td><td className="p-2 text-right">{fmtIDR(qTotal(print))}</td></tr></tfoot>
             </table>
             <p className="text-xs text-slate-500">{print.note}</p>
           </div>

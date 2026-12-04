@@ -104,7 +104,7 @@ export default function DeploymentPage() {
                   const dep = [...deployments].reverse().find((x) => x.unitId === u.id && x.type === "deploy");
                   return (
                     <tr key={u.id} className="border-t border-slate-100">
-                      <td className="p-3"><span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold">{u.plate}</span></td>
+                      <td className="p-3"><span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold">{u.plate}</span></td>
                       <td className="p-3">{u.type}<div className="text-xs text-slate-500">{u.brand} {u.model}</div></td>
                       <td className="p-3">{d ? <span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5 text-slate-400" />{d.name}</span> : <span className="text-slate-400">-</span>}</td>
                       <td className="p-3">{fmtDate(dep?.date)}</td>

@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/status";
 import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
 import { animateBars, useStaggerIn } from "@/lib/anim";
 import { BUCKETS, agingByCustomer, bucketTotals, computeEcl, contractMonthly, dso } from "@/lib/ar";
-import { AXIS, GRID, SEQ, SERIES } from "@/lib/chart";
+import { AXIS, LEGEND_PROPS, TOOLTIP_STYLE, GRID, SEQ, SERIES } from "@/lib/chart";
 import { addMonths, fmtCompact, fmtDate, fmtIDR, fmtPeriod, todayISO, fmtAxis } from "@/lib/format";
 
 export default function Dashboard() {
@@ -74,8 +74,8 @@ export default function Dashboard() {
                 <CartesianGrid vertical={false} stroke={GRID} />
                 <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
                 <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={fmtAxis} width={56} />
-                <Tooltip cursor={{ fill: "#f1f5f9" }} formatter={(v, n) => [fmtIDR(Number(v)), n]} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip {...TOOLTIP_STYLE} formatter={(v, n) => [fmtIDR(Number(v)), n]} />
+                <Legend {...LEGEND_PROPS} />
                 <Bar dataKey="Penagihan" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={18} animationDuration={1000} />
                 <Bar dataKey="Penerimaan" fill={SERIES[1]} radius={[4, 4, 0, 0]} maxBarSize={18} animationDuration={1000} />
               </BarChart>
@@ -111,12 +111,12 @@ export default function Dashboard() {
           <ul className="divide-y divide-slate-100">
             {topOverdue.map((r, i) => (
               <li key={r.customerId} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-rose-600">{i + 1}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-50 text-xs font-semibold text-rose-600">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium text-slate-800">{lk.customer.get(r.customerId)?.name}</div>
                   <div className="text-xs text-slate-500">&gt;90 hari: {fmtCompact(r.d91_180 + r.d181_365 + r.d365)}</div>
                 </div>
-                <span className="text-sm font-bold tabular-nums text-rose-600">{fmtCompact(r.total)}</span>
+                <span className="text-sm font-semibold tabular-nums text-rose-600">{fmtCompact(r.total)}</span>
               </li>
             ))}
             {!topOverdue.length && <li className="p-6 text-center text-sm text-slate-400">Tidak ada piutang jatuh tempo</li>}

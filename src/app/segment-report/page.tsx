@@ -6,7 +6,7 @@ import { Card, DataTable, PageHeader } from "@/components/ui";
 import { useInvoiceViews, useStore } from "@/lib/store";
 import { useStaggerIn } from "@/lib/anim";
 import { contractMonthly, computeEcl } from "@/lib/ar";
-import { AXIS, GRID, SERIES } from "@/lib/chart";
+import { AXIS, LEGEND_PROPS, TOOLTIP_STYLE, GRID, SERIES } from "@/lib/chart";
 import { fmtCompact, fmtIDR, todayISO, fmtAxis } from "@/lib/format";
 
 export default function SegmentReportPage() {
@@ -42,8 +42,8 @@ export default function SegmentReportPage() {
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={fmtAxis} width={56} />
-              <Tooltip cursor={{ fill: "#f1f5f9" }} formatter={(v, n) => [fmtIDR(Number(v)), n]} />
-              <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+              <Tooltip {...TOOLTIP_STYLE} formatter={(v, n) => [fmtIDR(Number(v)), n]} />
+              <Legend {...LEGEND_PROPS} />
               <Bar dataKey="Belum Jatuh Tempo" stackId="a" fill={SERIES[0]} stroke="#fff" strokeWidth={2} maxBarSize={56} />
               <Bar dataKey="Lewat Jatuh Tempo" stackId="a" fill={SERIES[1]} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={56} />
             </BarChart>

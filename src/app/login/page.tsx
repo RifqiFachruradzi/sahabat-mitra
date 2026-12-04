@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <AuthLayout audience={mode}>
       <div data-anim className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Masuk</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Masuk</h1>
         <p className="mt-1 text-sm text-slate-500">
           {mode === "admin" ? "Login khusus staf internal perusahaan." : "Pilih jenis akun Anda, lalu masukkan email & password."}
         </p>
@@ -56,7 +56,7 @@ export default function LoginPage() {
         <div data-anim><Field label="Email"><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@perusahaan.co.id" /></Field></div>
         <div data-anim><Field label="Password"><PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field></div>
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}
           </div>
         )}
@@ -67,7 +67,7 @@ export default function LoginPage() {
         <div data-anim className="mt-6 space-y-3 text-center text-sm text-slate-500">
           <p>
             Belum punya akun {label.toLowerCase()}?{" "}
-            <Link href={`/register?as=${mode}`} className="font-semibold text-brand-700 hover:underline">Daftar sebagai {label}</Link>
+            <Link href={`/register?as=${mode}`} className="font-medium text-brand-700 hover:underline">Daftar sebagai {label}</Link>
           </p>
           <button type="button" onClick={() => { setMode("admin"); setError(""); }} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600">
             <ShieldCheck className="h-3.5 w-3.5" />Login staf internal

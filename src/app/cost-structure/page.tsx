@@ -18,7 +18,7 @@ const pct = (v: number, base: number) => (base ? ((v / base) * 100).toFixed(1) :
 
 function Section({ icon: Icon, title, children, right }: { icon?: typeof Car; title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200">
+    <div className="rounded-lg border border-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">{Icon && <Icon className="h-4 w-4 text-brand-600" />}{title}</div>
         {right}
@@ -45,7 +45,7 @@ function Breakdown({ rows, cost, margin, marginPct, price, extra }: {
           ))}
           <tr className="border-t border-slate-300 font-semibold"><td className="py-1.5">Total Biaya</td><td className="py-1.5 text-right tabular-nums">{fmtIDR(cost)}</td><td className="py-1.5 text-right tabular-nums">{pct(cost, price)}</td></tr>
           <tr className="text-emerald-700"><td className="py-1.5">Margin {marginPct}%</td><td className="py-1.5 text-right tabular-nums">{fmtIDR(margin)}</td><td className="py-1.5 text-right tabular-nums">{pct(margin, price)}</td></tr>
-          <tr className="border-t-2 border-slate-300 text-base font-bold text-brand-700"><td className="py-2">Harga Jual / bulan</td><td className="py-2 text-right tabular-nums">{fmtIDR(price)}</td><td /></tr>
+          <tr className="border-t-2 border-slate-300 text-base font-semibold text-brand-700"><td className="py-2">Harga Jual / bulan</td><td className="py-2 text-right tabular-nums">{fmtIDR(price)}</td><td /></tr>
           {extra}
         </tbody>
       </table>
@@ -190,7 +190,7 @@ export default function CostStructurePage() {
                 </div>
                 <div className="mt-4 grid gap-2 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-3">
                   <div><div className="text-[11px] uppercase text-slate-500">DPP (setelah diskon + PPnBM)</div><div className="font-semibold tabular-nums">{fmtIDR(uc.dpp)}</div></div>
-                  <div><div className="text-[11px] uppercase text-slate-500">Total Harga Perolehan</div><div className="font-bold tabular-nums text-slate-900">{fmtIDR(uc.acquisition)}</div></div>
+                  <div><div className="text-[11px] uppercase text-slate-500">Total Harga Perolehan</div><div className="font-semibold tabular-nums text-slate-900">{fmtIDR(uc.acquisition)}</div></div>
                   <div><div className="text-[11px] uppercase text-slate-500">Nilai Sisa {u.residualPct}%</div><div className="font-semibold tabular-nums">{fmtIDR(uc.residual)}</div></div>
                 </div>
               </Section>
@@ -210,7 +210,7 @@ export default function CostStructurePage() {
             </div>
             <Section title="Ringkasan Harga Sewa (per unit)">
               <Breakdown rows={uc.components} cost={uc.cost} margin={uc.margin} marginPct={edit.marginPct} price={uc.price}
-                extra={edit.kind === "daily" ? <tr className="font-bold text-amber-700"><td className="py-1">Harga Sewa / hari ({u.workDays} hari)</td><td className="py-1 text-right tabular-nums">{fmtIDR(uc.perDay)}</td><td /></tr> : undefined} />
+                extra={edit.kind === "daily" ? <tr className="font-semibold text-amber-700"><td className="py-1">Harga Sewa / hari ({u.workDays} hari)</td><td className="py-1 text-right tabular-nums">{fmtIDR(uc.perDay)}</td><td /></tr> : undefined} />
               {editItem && <div className="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
                 Total {editItem.qty} unit × {editItem.duration} {durationUnit(editItem.kind)}: <b>{fmtIDR(editItem.qty * editItem.duration * (edit.kind === "daily" ? uc.perDay : uc.price))}</b>
               </div>}

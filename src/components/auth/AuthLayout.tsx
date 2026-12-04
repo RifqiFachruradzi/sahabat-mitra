@@ -27,40 +27,38 @@ export function AuthLayout({ audience, children }: { audience: Audience | "admin
   const points = audience === "admin" ? ["Kelola prospect, kontrak & invoice", "Monitoring aging AR & cadangan PSAK 71", "Verifikasi pelanggan & vendor"] : AUDIENCE[audience].points;
   return (
     <div ref={ref} className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-sidebar p-10 text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-600/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
+      <aside className="relative hidden overflow-hidden bg-brand-950 p-12 text-white lg:flex lg:flex-col">
         <div data-anim className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-900/40">
-            <Landmark className="h-6 w-6" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/15">
+            <Landmark className="h-[18px] w-[18px]" />
           </div>
           <div className="leading-tight">
-            <div className="text-lg font-bold">{company}</div>
-            <div className="text-xs text-slate-400">Sewa Kendaraan &middot; AR Management System</div>
+            <div className="text-[15px] font-semibold">{company}</div>
+            <div className="text-xs text-white/50">Sewa Kendaraan &middot; AR Management System</div>
           </div>
         </div>
         <div className="relative mt-auto max-w-md">
-          <h2 data-anim className="text-3xl font-bold leading-tight">
+          <h2 data-anim className="text-[28px] font-semibold leading-tight tracking-tight">
             {audience === "admin" ? "Masuk ke sistem internal" : `Portal ${AUDIENCE[audience].label}`}
           </h2>
           <ul className="mt-6 space-y-3">
             {points.map((p) => (
-              <li data-anim key={p} className="flex items-start gap-3 text-sm text-slate-300">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+              <li data-anim key={p} className="flex items-start gap-3 text-sm text-white/70">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/40" />
                 {p}
               </li>
             ))}
           </ul>
         </div>
-        <div data-anim className="relative mt-10 text-xs text-slate-500">&copy; {new Date().getFullYear()} {company}</div>
+        <div data-anim className="relative mt-10 text-xs text-white/40">&copy; {new Date().getFullYear()} {company}</div>
       </aside>
-      <main className="flex items-center justify-center p-5 sm:p-10">
+      <main className="flex items-center justify-center bg-white p-5 sm:p-10">
         <div className="w-full max-w-md">
           <div data-anim className="mb-6 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white">
-              <Landmark className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-700 text-white">
+              <Landmark className="h-[18px] w-[18px]" />
             </div>
-            <div className="text-base font-bold text-slate-900">{company}</div>
+            <div className="text-[15px] font-semibold text-slate-900">{company}</div>
           </div>
           {children}
         </div>
@@ -72,7 +70,7 @@ export function AuthLayout({ audience, children }: { audience: Audience | "admin
 /** Pilihan peran: Pelanggan / Vendor */
 export function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Audience) => void }) {
   return (
-    <div data-anim className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1" role="tablist">
+    <div data-anim className="grid grid-cols-2 gap-0.5 rounded-md bg-slate-100 p-0.5" role="tablist">
       {(Object.keys(AUDIENCE) as Audience[]).map((a) => {
         const Icon = AUDIENCE[a].icon;
         return (
@@ -83,8 +81,8 @@ export function AudienceSwitch({ value, onChange }: { value: Audience; onChange:
             aria-selected={value === a}
             onClick={() => onChange(a)}
             className={clsx(
-              "flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition",
-              value === a ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700",
+              "flex items-center justify-center gap-2 rounded py-2 text-[13px] font-medium transition",
+              value === a ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]" : "text-slate-500 hover:text-slate-800",
             )}
           >
             <Icon className="h-4 w-4" />

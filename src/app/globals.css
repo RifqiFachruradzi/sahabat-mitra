@@ -1,28 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
-  --color-sidebar: #0f172a;
+  /* Aksen tunggal: biru korporat (navy). Netral memakai skala slate bawaan. */
+  --color-brand-50: #f1f5fd;
+  --color-brand-100: #e1e9fa;
+  --color-brand-200: #c5d4f4;
+  --color-brand-300: #9bb4ea;
+  --color-brand-400: #6b8cdc;
+  --color-brand-500: #4669cc;
+  --color-brand-600: #2f50b4;
+  --color-brand-700: #274193;
+  --color-brand-800: #233778;
+  --color-brand-900: #1f2f61;
+  --color-brand-950: #141d3b;
+  --color-sidebar: #ffffff;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-html, body { background: #f8fafc; }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html, body { background: #f7f8fa; color: #1e293b; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
 [data-anim] { will-change: transform, opacity; }
 .scrollbar-thin::-webkit-scrollbar { width: 6px; }
-.scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 3px; }
+.scrollbar-thin:hover::-webkit-scrollbar-thumb { background: #cbd5e1; }
 
 @media print {
   aside, header, .no-print { display: none !important; }
-  .lg\:pl-64 { padding-left: 0 !important; }
+  .lg\:pl-60 { padding-left: 0 !important; }
 }

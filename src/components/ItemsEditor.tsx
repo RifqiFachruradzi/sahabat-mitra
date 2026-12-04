@@ -86,7 +86,7 @@ export function ItemsEditor<T extends EditableItem>({
                 Tambah Baris
               </Button>
             </td>
-            <td className="px-3 py-2 text-right font-bold tabular-nums">{fmtIDR(total)}</td>
+            <td className="px-3 py-2 text-right font-semibold tabular-nums">{fmtIDR(total)}</td>
             <td />
           </tr>
         </tfoot>

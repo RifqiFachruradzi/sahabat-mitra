@@ -88,7 +88,7 @@ export default function ProspectPage() {
   };
 
   const card = (d: Deal) => (
-    <div key={d.id} data-anim className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md">
+    <div key={d.id} data-anim className="rounded-md border border-slate-200 bg-white p-3 transition hover:border-slate-300">
       <div className="flex items-start justify-between gap-2">
         <span className="font-mono text-[10px] text-slate-400">{d.no}</span>
         <div className="-mr-1 -mt-1 flex">
@@ -105,7 +105,7 @@ export default function ProspectPage() {
         })}
       </div>
       <div className="mt-2 flex items-center justify-between text-xs">
-        <span className="font-bold text-brand-700">{fmtCompact(d.estValue)}</span>
+        <span className="font-semibold text-brand-700">{fmtCompact(d.estValue)}</span>
         <span className="text-slate-400">{d.owner}</span>
       </div>
       {d.stage === "rejected" && d.reviewNote && <div className="mt-2 rounded bg-rose-50 px-2 py-1 text-[11px] text-rose-700">{d.reviewNote}</div>}
@@ -131,11 +131,11 @@ export default function ProspectPage() {
           {COLUMNS.map((col) => {
             const list = deals.filter((d) => col.stages.includes(d.stage)).reverse();
             return (
-              <div key={col.key} data-anim className="rounded-xl bg-slate-100/70 p-3">
+              <div key={col.key} data-anim className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                     <span className={clsx("h-2 w-2 shrink-0 rounded-full", col.color)} />{col.label}
-                    <span className="rounded-full bg-white px-1.5 text-[10px]">{list.length}</span>
+                    <span className="font-normal text-slate-400">{list.length}</span>
                   </div>
                   <span className="shrink-0 text-[11px] font-semibold text-slate-500">{fmtCompact(list.reduce((a, d) => a + d.estValue, 0))}</span>
                 </div>
@@ -184,7 +184,7 @@ export default function ProspectPage() {
               <Field label="Sales / PIC"><Input value={edit.owner} onChange={(e) => setEdit({ ...edit, owner: e.target.value })} /></Field>
               <Field label="Estimasi Nilai (Rp)" hint="Opsional, untuk pipeline"><NumberInput value={edit.estValue} onChange={(v) => setEdit({ ...edit, estValue: v })} /></Field>
             </div>
-            <div className="rounded-xl border border-slate-200">
+            <div className="rounded-lg border border-slate-200">
               <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold uppercase text-slate-500">Kebutuhan Customer</div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px] text-sm">

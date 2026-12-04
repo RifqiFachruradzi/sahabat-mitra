@@ -39,15 +39,15 @@ export function Button({
   return (
     <button
       className={clsx(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
-        size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3.5 text-sm",
+        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30",
+        size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3.5 text-[13px]",
         {
-          primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20",
-          secondary: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
+          primary: "bg-brand-700 text-white hover:bg-brand-800",
+          secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900",
           ghost: "text-slate-600 hover:bg-slate-100",
-          danger: "bg-rose-600 text-white hover:bg-rose-700",
-          success: "bg-emerald-600 text-white hover:bg-emerald-700",
-          warning: "bg-amber-500 text-white hover:bg-amber-600",
+          danger: "bg-red-600 text-white hover:bg-red-700",
+          success: "bg-emerald-700 text-white hover:bg-emerald-800",
+          warning: "bg-amber-600 text-white hover:bg-amber-700",
         }[variant],
         className,
       )}
@@ -74,13 +74,13 @@ export function IconButton({
       title={title}
       aria-label={title}
       className={clsx(
-        "inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:opacity-40 disabled:pointer-events-none",
+        "inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:opacity-40 disabled:pointer-events-none",
         {
-          slate: "text-slate-500 hover:bg-slate-100 hover:text-slate-800",
-          rose: "text-rose-500 hover:bg-rose-50",
-          emerald: "text-emerald-600 hover:bg-emerald-50",
-          amber: "text-amber-600 hover:bg-amber-50",
-          brand: "text-brand-600 hover:bg-brand-50",
+          slate: "text-slate-400 hover:bg-slate-100 hover:text-slate-700",
+          rose: "text-slate-400 hover:bg-red-50 hover:text-red-600",
+          emerald: "text-emerald-700 hover:bg-emerald-50",
+          amber: "text-amber-700 hover:bg-amber-50",
+          brand: "text-brand-700 hover:bg-brand-50",
         }[tone],
       )}
       {...rest}
@@ -107,11 +107,11 @@ export function Card({
   bodyClass?: string;
 }) {
   return (
-    <section data-anim className={clsx("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>
+    <section data-anim className={clsx("rounded-lg border border-slate-200 bg-white", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
           <div>
-            {title && <h3 className="text-sm font-semibold text-slate-800">{title}</h3>}
+            {title && <h3 className="text-[13px] font-semibold text-slate-900">{title}</h3>}
             {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -136,13 +136,13 @@ export function PageHeader({
 }) {
   return (
     <div data-anim className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-600/25">
-          <Icon className="h-5 w-5" />
+      <div className="flex min-w-0 items-center gap-3.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500">
+          <Icon className="h-[18px] w-[18px]" />
         </div>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
-          {description && <p className="text-sm text-slate-500">{description}</p>}
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h1>
+          {description && <p className="mt-0.5 text-[13px] text-slate-500">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -170,28 +170,17 @@ export function Stat({
   useEffect(() => {
     animateCount(ref.current, value, format);
   }, [value, format]);
-  const tones = {
-    brand: "bg-brand-50 text-brand-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    rose: "bg-rose-50 text-rose-600",
-    sky: "bg-sky-50 text-sky-600",
-    violet: "bg-violet-50 text-violet-600",
-  };
+  // Netral: hanya status negatif (rose) yang diberi warna pada nilai
   return (
-    <div data-anim className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-          <div ref={ref} className="mt-1.5 truncate text-xl font-bold text-slate-900 tabular-nums">
-            {format(value)}
-          </div>
-        </div>
-        <div className={clsx("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", tones[tone])}>
-          <Icon className="h-5 w-5" />
-        </div>
+    <div data-anim className="rounded-lg border border-slate-200 bg-white px-5 py-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="truncate text-[13px] font-medium text-slate-500">{label}</p>
+        <Icon className="h-4 w-4 shrink-0 text-slate-300" />
       </div>
-      {hint && <div className="mt-2 text-xs text-slate-500">{hint}</div>}
+      <div ref={ref} className={clsx("mt-2 truncate text-2xl font-semibold tracking-tight tabular-nums", tone === "rose" && value > 0 ? "text-red-700" : "text-slate-900")}>
+        {format(value)}
+      </div>
+      {hint && <div className="mt-1 truncate text-xs text-slate-500">{hint}</div>}
     </div>
   );
 }
@@ -202,19 +191,19 @@ export function Badge({ tone = "slate", children }: { tone?: Tone; children: Rea
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap",
         {
-          slate: "bg-slate-50 text-slate-600 ring-slate-200",
-          brand: "bg-brand-50 text-brand-700 ring-brand-200",
-          emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-          amber: "bg-amber-50 text-amber-700 ring-amber-200",
-          rose: "bg-rose-50 text-rose-700 ring-rose-200",
-          sky: "bg-sky-50 text-sky-700 ring-sky-200",
-          violet: "bg-violet-50 text-violet-700 ring-violet-200",
+          slate: "bg-white text-slate-600 ring-slate-200",
+          brand: "bg-white text-brand-700 ring-brand-200",
+          emerald: "bg-white text-emerald-700 ring-emerald-200",
+          amber: "bg-white text-amber-700 ring-amber-200",
+          rose: "bg-white text-red-700 ring-red-200",
+          sky: "bg-white text-sky-700 ring-sky-200",
+          violet: "bg-white text-violet-700 ring-violet-200",
         }[tone],
       )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {children}
     </span>
   );
@@ -249,21 +238,21 @@ export function Modal({
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8">
-      <div ref={backdrop} className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={onClose} />
+      <div ref={backdrop} className="fixed inset-0 bg-slate-900/40" onClick={onClose} />
       <div
         ref={panel}
         className={clsx(
-          "relative w-full rounded-2xl bg-white shadow-2xl",
+          "relative w-full rounded-lg border border-slate-200 bg-white shadow-xl",
           { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl" }[size],
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
           <IconButton icon={X} title="Tutup" onClick={onClose} />
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
         {footer && (
-          <div className="flex justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50/60 px-6 py-3.5">
+          <div className="flex justify-end gap-2 rounded-b-xl border-t border-slate-100 px-6 py-3.5">
             {footer}
           </div>
         )}
@@ -354,8 +343,8 @@ function ToastItem({ t }: { t: ToastT }) {
     <div
       ref={ref}
       className={clsx(
-        "min-w-64 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg",
-        { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-slate-800" }[t.tone],
+        "min-w-64 rounded-md border-l-4 bg-slate-900 px-4 py-3 text-[13px] font-medium text-white shadow-lg",
+        { success: "border-emerald-400", error: "border-red-400", info: "border-slate-500" }[t.tone],
       )}
     >
       {t.msg}
@@ -379,17 +368,17 @@ export function Field({
 }) {
   return (
     <label className={clsx("block", className)}>
-      <span className="mb-1 block text-xs font-semibold text-slate-600">
+      <span className="mb-1.5 block text-xs font-medium text-slate-700">
         {label}
-        {required && <span className="text-rose-500"> *</span>}
+        {required && <span className="text-red-600"> *</span>}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-[11px] text-slate-500">{hint}</span>}
     </label>
   );
 }
 const inputCls =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50 disabled:text-slate-500";
+  "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500";
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={clsx(inputCls, props.className)} />;
 }
@@ -460,19 +449,19 @@ export function Tabs<T extends string>({
   tabs: { value: T; label: string; count?: number }[];
 }) {
   return (
-    <div className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+    <div className="inline-flex flex-wrap gap-0.5 rounded-md bg-slate-100 p-0.5">
       {tabs.map((t) => (
         <button
           key={t.value}
           onClick={() => onChange(t.value)}
           className={clsx(
-            "rounded-md px-3 py-1.5 text-xs font-semibold transition",
-            value === t.value ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700",
+            "rounded px-3 py-1.5 text-xs font-medium transition",
+            value === t.value ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]" : "text-slate-500 hover:text-slate-800",
           )}
         >
           {t.label}
           {t.count !== undefined && (
-            <span className={clsx("ml-1.5 rounded-full px-1.5 text-[10px]", value === t.value ? "bg-brand-100" : "bg-slate-200")}>
+            <span className={clsx("ml-1.5 tabular-nums text-[11px]", value === t.value ? "text-slate-500" : "text-slate-400")}>
               {t.count}
             </span>
           )}
@@ -529,7 +518,7 @@ export function DataTable<T extends { id: string }>({
     });
   }, [cur, q, rows.length]);
   return (
-    <div data-anim className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div data-anim className="rounded-lg border border-slate-200 bg-white">
       {(search || toolbar) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           {search ? (
@@ -554,7 +543,7 @@ export function DataTable<T extends { id: string }>({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-medium uppercase tracking-wide text-slate-500">
               {columns.map((c) => (
                 <th
                   key={c.key}
@@ -570,12 +559,12 @@ export function DataTable<T extends { id: string }>({
               <tr
                 key={r.id}
                 onClick={onRowClick ? () => onRowClick(r) : undefined}
-                className={clsx("border-b border-slate-50 last:border-0 hover:bg-brand-50/30", onRowClick && "cursor-pointer")}
+                className={clsx("border-b border-slate-100 last:border-0 hover:bg-slate-50/80", onRowClick && "cursor-pointer")}
               >
                 {columns.map((c) => (
                   <td
                     key={c.key}
-                    className={clsx("px-4 py-2.5 align-middle", c.align === "right" && "text-right tabular-nums", c.align === "center" && "text-center", c.className)}
+                    className={clsx("px-4 py-3 align-middle text-[13px]", c.align === "right" && "text-right tabular-nums", c.align === "center" && "text-center", c.className)}
                   >
                     {c.render(r)}
                   </td>
@@ -585,7 +574,7 @@ export function DataTable<T extends { id: string }>({
           </tbody>
           {showFooter && filtered.length > 0 && (
             <tfoot>
-              <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold">
+              <tr className="border-t border-slate-200 bg-slate-50 font-semibold">
                 {columns.map((c) => (
                   <td key={c.key} className={clsx("px-4 py-2.5", c.align === "right" && "text-right tabular-nums")}>
                     {c.footer}
@@ -618,7 +607,7 @@ export function DataTable<T extends { id: string }>({
 export function EmptyState({ text, icon: Icon = Inbox }: { text: string; icon?: LucideIcon }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-400">
-      <Icon className="h-10 w-10 stroke-[1.25]" />
+      <Icon className="h-8 w-8 stroke-[1.25] text-slate-300" />
       <p className="text-sm">{text}</p>
     </div>
   );
@@ -627,8 +616,8 @@ export function EmptyState({ text, icon: Icon = Inbox }: { text: string; icon?: 
 export function KV({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="mt-0.5 text-sm font-medium text-slate-800 [overflow-wrap:anywhere]">{children}</div>
+      <div className="text-xs text-slate-500">{label}</div>
+      <div className="mt-0.5 text-[13px] font-medium text-slate-900 [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }

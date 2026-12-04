@@ -33,7 +33,7 @@ export default function UnitPage() {
       <DataTable rows={tab === "all" ? units : units.filter((u) => u.status === tab)} search={(u) => `${u.plate} ${u.type} ${u.brand} ${u.model}`}
         toolbar={<Tabs value={tab} onChange={setTab} tabs={[{ value: "all", label: "Semua" }, { value: "available", label: "Tersedia" }, { value: "deployed", label: "Deployed" }, { value: "maintenance", label: "Maintenance" }]} />}
         columns={[
-          { key: "plate", header: "No. Polisi", render: (u) => <span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold">{u.plate}</span> },
+          { key: "plate", header: "No. Polisi", render: (u) => <span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold">{u.plate}</span> },
           { key: "type", header: "Tipe", render: (u) => u.type },
           { key: "model", header: "Merk / Model", render: (u) => `${u.brand} ${u.model} (${u.year})` },
           { key: "bv", header: "Nilai Buku", align: "right", render: (u) => fmtIDR(u.bookValue) },

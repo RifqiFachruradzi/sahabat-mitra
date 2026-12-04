@@ -198,7 +198,7 @@ export default function InvoicePage() {
                 <div className="w-64 space-y-1 text-sm">
                   <div className="flex justify-between"><span>Subtotal</span><span>{fmtIDR(invoiceSubtotal(edit))}</span></div>
                   <div className="flex justify-between"><span>PPN {edit.taxPct}%</span><span>{fmtIDR(invoiceTax(edit))}</span></div>
-                  <div className="flex justify-between border-t pt-1 font-bold"><span>Total</span><span>{fmtIDR(invoiceTotal(edit))}</span></div>
+                  <div className="flex justify-between border-t pt-1 font-semibold"><span>Total</span><span>{fmtIDR(invoiceTotal(edit))}</span></div>
                 </div>
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function InvoicePage() {
         {view && (
           <div className="space-y-5 text-sm">
             <div className="flex flex-wrap justify-between gap-3 border-b pb-4">
-              <div><div className="text-lg font-bold text-brand-700">{settings.companyName}</div><div className="text-slate-500">INVOICE / FAKTUR TAGIHAN</div></div>
+              <div><div className="text-lg font-semibold text-brand-700">{settings.companyName}</div><div className="text-slate-500">INVOICE / FAKTUR TAGIHAN</div></div>
               <div className="text-right"><StatusBadge status={view.displayStatus} /><div className="mt-1 font-mono font-semibold">{view.no}</div></div>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -227,11 +227,11 @@ export default function InvoicePage() {
               <tfoot className="text-right">
                 <tr className="border-t"><td colSpan={3} className="p-2">Subtotal</td><td className="p-2">{fmtIDR(view.subtotal)}</td></tr>
                 <tr><td colSpan={3} className="p-2">PPN {view.taxPct}%</td><td className="p-2">{fmtIDR(view.tax)}</td></tr>
-                <tr className="font-bold"><td colSpan={3} className="p-2">Total</td><td className="p-2">{fmtIDR(view.total)}</td></tr>
+                <tr className="font-semibold"><td colSpan={3} className="p-2">Total</td><td className="p-2">{fmtIDR(view.total)}</td></tr>
                 <tr className="text-emerald-700"><td colSpan={3} className="p-2">Pembayaran</td><td className="p-2">({fmtIDR(view.paid)})</td></tr>
                 <tr className="text-amber-700"><td colSpan={3} className="p-2">Retur / Credit Note</td><td className="p-2">({fmtIDR(view.returned)})</td></tr>
                 {view.writeOff > 0 && <tr className="text-slate-500"><td colSpan={3} className="p-2">Write-off</td><td className="p-2">({fmtIDR(view.writeOff)})</td></tr>}
-                <tr className="border-t bg-slate-50 font-bold"><td colSpan={3} className="p-2">Sisa Piutang</td><td className="p-2">{fmtIDR(view.outstanding)}</td></tr>
+                <tr className="border-t bg-slate-50 font-semibold"><td colSpan={3} className="p-2">Sisa Piutang</td><td className="p-2">{fmtIDR(view.outstanding)}</td></tr>
               </tfoot>
             </table>
             <Card title="Riwayat Pelunasan" bodyClass="p-0">

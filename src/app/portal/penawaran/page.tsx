@@ -69,7 +69,7 @@ export default function PortalPenawaran() {
               <KV label="Berlaku s.d.">{fmtDate(view.validUntil)}</KV>
               <KV label="Status"><StatusBadge status={view.status} /></KV>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">Uraian</th><th className="p-2 text-right">Qty</th><th className="p-2 text-right">Durasi</th><th className="p-2 text-right">Harga</th><th className="p-2 text-right">Jumlah</th></tr></thead>
                 <tbody>

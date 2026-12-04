@@ -74,7 +74,7 @@ export default function PortalPengajuan() {
         {edit && (
           <div className="space-y-4">
             <Field label="Judul Kebutuhan" required><Input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="mis. Armada distribusi Jabodetabek" /></Field>
-            <div className="rounded-xl border border-slate-200">
+            <div className="rounded-lg border border-slate-200">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
                   <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">

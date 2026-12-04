@@ -79,7 +79,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout audience={aud}>
       <div data-anim className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Daftar Akun</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Daftar Akun</h1>
         <p className="mt-1 text-sm text-slate-500">Data perusahaan akan diverifikasi oleh tim kami sebelum akun aktif penuh.</p>
       </div>
       <AudienceSwitch value={aud} onChange={(a) => { setAud(a); setError(""); }} />
@@ -112,14 +112,14 @@ export default function RegisterPage() {
           Saya menyatakan data yang diisi benar dan bersedia diverifikasi.
         </label>
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}
           </div>
         )}
         <div data-anim><Button type="submit" icon={UserPlus} disabled={busy} className="h-10 w-full">Daftar sebagai {label}</Button></div>
       </form>
       <p data-anim className="mt-6 text-center text-sm text-slate-500">
-        Sudah punya akun? <Link href={`/login?as=${aud}`} className="font-semibold text-brand-700 hover:underline">Masuk</Link>
+        Sudah punya akun? <Link href={`/login?as=${aud}`} className="font-medium text-brand-700 hover:underline">Masuk</Link>
       </p>
     </AuthLayout>
   );
