@@ -51,7 +51,7 @@ export function buildSeed(): DataState {
     estValue: 0, stage: "won", date: dPengajuan, owner: "Andi (Sales)", note: "Contoh alur lengkap",
     items: [
       { id: "pi-1", kind: "unit", unitType: "Commercial car", brand: "Mitsubishi L300", qty: 2, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "" },
-      { id: "pi-2", kind: "driver", unitType: "Driver", brand: "", qty: 1, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "SIM B1 Umum" },
+      { id: "pi-2", kind: "driver", unitType: "Driver Truck", brand: "", qty: 1, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "SIM B1 Umum" },
     ],
     reviewNote: "Unit & driver tersedia, lanjut cost structure", reviewedAt: dReview,
     history: [
@@ -76,7 +76,7 @@ export function buildSeed(): DataState {
     status: "accepted", note: "Harga belum termasuk PPN 11%",
     items: [
       { id: "qi-1", kind: "unit", unitType: "Commercial car", qty: 2, months: 12, price: pUnit, sourceItemId: "pi-1" },
-      { id: "qi-2", kind: "driver", unitType: "Driver", qty: 1, months: 12, price: pDriver, sourceItemId: "pi-2" },
+      { id: "qi-2", kind: "driver", unitType: "Driver Truck", qty: 1, months: 12, price: pDriver, sourceItemId: "pi-2" },
     ],
   };
   deal.estValue = quotation.items.reduce((s, it) => s + it.qty * it.months * it.price, 0);
@@ -88,7 +88,7 @@ export function buildSeed(): DataState {
     note: "Sewa 12 bulan, tagihan bulanan di awal periode",
     items: [
       { id: "ci-1", kind: "unit", unitType: "Commercial car", qty: 2, price: pUnit },
-      { id: "ci-2", kind: "driver", unitType: "Driver", qty: 1, price: pDriver },
+      { id: "ci-2", kind: "driver", unitType: "Driver Truck", qty: 1, price: pDriver },
     ],
   };
 

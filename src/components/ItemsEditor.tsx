@@ -1,7 +1,7 @@
 "use client";
 import { Plus, Trash2 } from "lucide-react";
 import { Button, IconButton, NumberInput, Select } from "./ui";
-import { UNIT_TYPES, unitTypeGroups } from "@/lib/options";
+import { UNIT_TYPES, typeGroups, typeForKind } from "@/lib/options";
 import { KIND_OPTIONS, durationUnit } from "@/lib/kinds";
 import type { ItemKind } from "@/lib/types";
 import { fmtIDR, uid } from "@/lib/format";
@@ -38,7 +38,7 @@ export function ItemsEditor<T extends EditableItem>({
         <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
           <tr>
             <th className="px-3 py-2 text-left">Jenis</th>
-            <th className="px-3 py-2 text-left">Tipe Unit</th>
+            <th className="px-3 py-2 text-left">Tipe</th>
             <th className="w-20 px-3 py-2 text-right">Qty</th>
             <th className="w-28 px-3 py-2 text-right">{mode === "quotation" ? "Durasi" : "Hari"}</th>
             <th className="w-40 px-3 py-2 text-right">Harga</th>
@@ -51,15 +51,14 @@ export function ItemsEditor<T extends EditableItem>({
             const kind = it.kind ?? "unit";
             return (
               <tr key={it.id} className="border-t border-slate-100">
-                <td className="w-40 px-3 py-1.5">
+                <td className="w-56 min-w-[14.5rem] px-3 py-1.5">
                   <Select value={kind} options={KIND_OPTIONS} onChange={(e) => {
                     const k = e.target.value as ItemKind;
-                    set(i, { kind: k, unitType: k === "driver" ? "Driver" : it.unitType === "Driver" ? UNIT_TYPES[0] : it.unitType, withDriver: false } as Partial<T>);
+                    set(i, { kind: k, unitType: typeForKind(k, it.unitType), withDriver: false } as Partial<T>);
                   }} />
                 </td>
                 <td className="px-3 py-1.5">
-                  {kind === "driver" ? <div className="px-3 text-slate-400">Driver</div>
-                    : <Select value={it.unitType} groups={unitTypeGroups(it.unitType)} onChange={(e) => set(i, { unitType: e.target.value } as Partial<T>)} />}
+                  {<Select value={it.unitType} groups={typeGroups(kind, it.unitType)} onChange={(e) => set(i, { unitType: e.target.value } as Partial<T>)} />}
                 </td>
                 <td className="px-3 py-1.5"><NumberInput value={it.qty} onChange={(v) => set(i, { qty: v } as Partial<T>)} /></td>
                 <td className="px-3 py-1.5">

@@ -7,7 +7,7 @@ import { Badge, Button, Card, DataTable, Field, IconButton, Input, KV, Modal, Nu
 import { StatusBadge } from "@/components/status";
 import { Flow } from "@/components/Flow";
 import { useLookup, useStore } from "@/lib/store";
-import { UNIT_TYPES, unitTypeGroups } from "@/lib/options";
+import { typeGroups, typeForKind } from "@/lib/options";
 import { KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
 import type { Deal, DealStage, ItemKind, ProspectItem } from "@/lib/types";
@@ -22,7 +22,7 @@ const COLUMNS: { key: DealStage | "closed"; label: string; color: string; stages
 ];
 
 const blankItem = (kind: ItemKind = "unit"): ProspectItem => ({
-  id: uid(), kind, unitType: kind === "driver" ? "Driver" : UNIT_TYPES[0], brand: "", qty: 1, duration: kind === "daily" ? 7 : 12, location: "", note: "",
+  id: uid(), kind, unitType: typeForKind(kind), brand: "", qty: 1, duration: kind === "daily" ? 7 : 12, location: "", note: "",
 });
 
 export default function ProspectPage() {
@@ -69,7 +69,7 @@ export default function ProspectPage() {
     setEdit(null);
   };
 
-  const summary = (d: Deal) => d.items.map((it) => `${it.qty}× ${it.kind === "driver" ? "Driver" : it.unitType}${it.kind === "daily" ? ` (${it.duration} hari)` : ""}`).join(", ");
+  const summary = (d: Deal) => d.items.map((it) => `${it.qty}× ${it.unitType}${it.kind === "daily" ? ` (${it.duration} hari)` : ""}`).join(", ");
 
   const actions = (d: Deal, compact = false) => {
     const n = costed(d);
@@ -189,16 +189,16 @@ export default function ProspectPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px] text-sm">
                   <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
-                    <tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe Unit</th><th className="p-2 text-left">Merk / Model (preferensi)</th><th className="w-20 p-2 text-right">Qty</th><th className="w-28 p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th /></tr>
+                    <tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe</th><th className="p-2 text-left">Merk / Model (preferensi)</th><th className="w-20 p-2 text-right">Qty</th><th className="w-28 p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th /></tr>
                   </thead>
                   <tbody>
                     {edit.items.map((it, i) => (
                       <tr key={it.id} className="border-t border-slate-100">
-                        <td className="w-40 p-1.5"><Select value={it.kind} options={KIND_OPTIONS} onChange={(e) => {
+                        <td className="w-56 min-w-[14.5rem] p-1.5"><Select value={it.kind} options={KIND_OPTIONS} onChange={(e) => {
                           const kind = e.target.value as ItemKind;
-                          setItem(i, { kind, unitType: kind === "driver" ? "Driver" : it.unitType === "Driver" ? UNIT_TYPES[0] : it.unitType, duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
+                          setItem(i, { kind, unitType: typeForKind(kind, it.unitType), duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
                         }} /></td>
-                        <td className="w-44 p-1.5">{it.kind === "driver" ? <div className="px-3 text-slate-400">Driver</div> : <Select value={it.unitType} groups={unitTypeGroups(it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value })} />}</td>
+                        <td className="w-52 min-w-[13rem] p-1.5">{<Select value={it.unitType} groups={typeGroups(it.kind, it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value })} />}</td>
                         <td className="p-1.5">{it.kind === "driver" ? <Input value={it.brand} placeholder="mis. SIM B1, pengalaman 3 thn" onChange={(e) => setItem(i, { brand: e.target.value })} /> : <Input value={it.brand} placeholder="mis. Toyota Hiace" onChange={(e) => setItem(i, { brand: e.target.value })} />}</td>
                         <td className="p-1.5"><NumberInput value={it.qty} onChange={(v) => setItem(i, { qty: v })} /></td>
                         <td className="p-1.5"><div className="flex items-center gap-1"><NumberInput value={it.duration} onChange={(v) => setItem(i, { duration: v })} /><span className="text-xs text-slate-500">{durationUnit(it.kind)}</span></div></td>
@@ -238,7 +238,7 @@ export default function ProspectPage() {
                   return (
                     <tr key={it.id} className="border-t border-slate-100">
                       <td className="p-2"><Badge tone={it.kind === "unit" ? "brand" : it.kind === "driver" ? "violet" : "amber"}>{KIND_LABEL[it.kind]}</Badge></td>
-                      <td className="p-2">{it.kind === "driver" ? "Driver" : it.unitType}<div className="text-xs text-slate-500">{it.brand}</div></td>
+                      <td className="p-2">{it.unitType}<div className="text-xs text-slate-500">{it.brand}</div></td>
                       <td className="p-2 text-right">{it.qty}</td>
                       <td className="p-2 text-right">{it.duration} {durationUnit(it.kind)}</td>
                       <td className="p-2 text-xs">{it.location || "-"}</td>

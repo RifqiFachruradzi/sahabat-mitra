@@ -79,7 +79,7 @@ export default function DeploymentPage() {
                   <div key={it.id} className="rounded-lg border border-slate-200 p-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-sm font-semibold">{isDriver ? "Driver" : it.unitType}</div>
+                        <div className="text-sm font-semibold">{it.unitType}</div>
                         <div className="text-xs text-slate-500">{KIND_LABEL[it.kind ?? "unit"]}{it.kind === "daily" ? ` · ${it.days ?? 0} hari` : ""}</div>
                       </div>
                       <Badge tone={done >= it.qty ? "emerald" : "amber"}>{done}/{it.qty}</Badge>
@@ -87,7 +87,7 @@ export default function DeploymentPage() {
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} /></div>
                     {done < it.qty && (
                       <Button size="sm" className="mt-2 w-full" icon={ArrowDownToLine} onClick={() => setForm({ mode: isDriver ? "driver" : "unit", itemType: it.unitType, unitId: "", driverId: "", date: todayISO() })}>
-                        {isDriver ? "Tempatkan Driver" : `Deploy ${it.unitType}`}
+                        {isDriver ? `Tempatkan ${it.unitType}` : `Deploy ${it.unitType}`}
                       </Button>
                     )}
                   </div>

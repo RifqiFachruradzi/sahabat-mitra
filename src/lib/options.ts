@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useStore } from "./store";
+import type { ItemKind } from "./types";
 
 export function useOptions() {
   const customers = useStore((s) => s.customers);
@@ -40,6 +41,23 @@ export function unitTypeGroups(current?: string) {
   const groups = UNIT_TYPE_GROUPS.map((g) => ({ label: g.label, options: g.types.map((t) => ({ value: t, label: t })) }));
   if (current && !UNIT_TYPES.includes(current)) groups.push({ label: "Tipe lama", options: [{ value: current, label: current }] });
   return groups;
+}
+
+/** Tipe Tenaga Kerja Alih Daya */
+export const MANPOWER_TYPES = ["Driver Truck", "Driver Passenger", "Helper", "Cleaning Service"];
+
+/** Pilihan tipe berkelompok sesuai jenis; nilai lama yang tidak ada di daftar tetap ditampilkan */
+export function typeGroups(kind: ItemKind | undefined, current?: string) {
+  if (kind !== "driver") return unitTypeGroups(current);
+  const groups = [{ label: "Tenaga Kerja Alih Daya", options: MANPOWER_TYPES.map((t) => ({ value: t, label: t })) }];
+  if (current && !MANPOWER_TYPES.includes(current)) groups.push({ label: "Tipe lama", options: [{ value: current, label: current }] });
+  return groups;
+}
+
+/** Tipe saat jenis diganti: pertahankan bila masih valid, selain itu tipe pertama */
+export function typeForKind(kind: ItemKind, current?: string) {
+  const list = kind === "driver" ? MANPOWER_TYPES : UNIT_TYPES;
+  return current && list.includes(current) ? current : list[0];
 }
 
 export { UNIT_PRICE_REF, defaultUnitCost, defaultDriverCost } from "./vehicle";

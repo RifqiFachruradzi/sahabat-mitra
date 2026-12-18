@@ -125,7 +125,7 @@ export default function CostStructurePage() {
                 return (
                   <Button key={it.id} size="sm" variant={has ? "secondary" : "primary"} icon={has ? Pencil : Plus}
                     onClick={() => setEdit(has ? structuredClone(has) : blank(deal, it))}>
-                    {KIND_LABEL[it.kind]}: {it.kind === "driver" ? "Driver" : it.unitType} ({it.qty}× {it.duration} {durationUnit(it.kind)})
+                    {KIND_LABEL[it.kind]}: {it.unitType} ({it.qty}× {it.duration} {durationUnit(it.kind)})
                   </Button>
                 );
               })}
@@ -137,7 +137,7 @@ export default function CostStructurePage() {
         columns={[
           { key: "no", header: "No.", render: (c) => <div><div className="font-mono text-xs font-semibold">{c.no}</div><div className="text-[11px] text-slate-400">{fmtDate(c.date)}</div></div> },
           { key: "p", header: "Prospect / Customer", render: (c) => <div><div className="text-xs font-semibold">{dealOf(c)?.no}</div><div className="text-xs text-slate-500">{lk.customer.get(dealOf(c)?.customerId ?? "")?.name}</div></div> },
-          { key: "it", header: "Item", render: (c) => { const it = itemOf(c); return <div><Badge tone={c.kind === "unit" ? "brand" : c.kind === "driver" ? "violet" : "amber"}>{KIND_LABEL[c.kind]}</Badge><div className="mt-0.5 text-xs">{c.unit ? `${c.unit.brand} ${c.unit.model} ${c.unit.year}` : "Driver"}{it ? ` · ${it.qty}×` : ""}</div></div>; } },
+          { key: "it", header: "Item", render: (c) => { const it = itemOf(c); return <div><Badge tone={c.kind === "unit" ? "brand" : c.kind === "driver" ? "violet" : "amber"}>{KIND_LABEL[c.kind]}</Badge><div className="mt-0.5 text-xs">{c.unit ? `${c.unit.brand} ${c.unit.model} ${c.unit.year}` : it?.unitType ?? "-"}{it ? ` · ${it.qty}×` : ""}</div></div>; } },
           { key: "base", header: "Dasar Biaya", align: "right", render: (c) => c.unit
             ? <div><div>{fmtIDR(unitCostCalc(c.unit, c.marginPct).acquisition)}</div><div className="text-[11px] text-slate-400">Harga perolehan · {fmtLife(c.unit.usefulLifeMonths)}</div></div>
             : c.driver ? <div><div>{fmtIDR(c.driver.baseWage)}</div><div className="text-[11px] text-slate-400">{c.driver.wageType} {c.driver.region}</div></div> : "-" },
@@ -161,7 +161,7 @@ export default function CostStructurePage() {
         ]} />
 
       <Modal open={!!edit} onClose={() => setEdit(null)} size="xl"
-        title={edit ? `Cost Structure ${KIND_LABEL[edit.kind]}${editItem ? ` — ${editItem.kind === "driver" ? "Driver" : editItem.unitType} (${editItem.qty}×)` : ""}` : ""}
+        title={edit ? `Cost Structure ${KIND_LABEL[edit.kind]}${editItem ? ` — ${editItem.unitType} (${editItem.qty}×)` : ""}` : ""}
         footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Batal</Button>
           <Button variant="secondary" icon={Wand2} onClick={() => save(true)}>Simpan & Terapkan</Button>
           <Button onClick={() => save()}>Simpan</Button></>}>
