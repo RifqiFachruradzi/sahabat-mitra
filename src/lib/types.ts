@@ -74,7 +74,13 @@ export interface ProspectItem {
   duration: number;
   location: string;
   note: string;
+  /** Tanggal unit / tenaga kerja dibutuhkan */
+  needDate?: string;
+  /** Jenis kelamin (khusus Tenaga Kerja Alih Daya) */
+  gender?: Gender;
 }
+
+export type Gender = "male" | "female" | "any";
 
 export interface Deal {
   id: ID;

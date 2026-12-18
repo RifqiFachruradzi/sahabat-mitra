@@ -50,8 +50,8 @@ export function buildSeed(): DataState {
     id: "deal-1", no: docNo("PRS", dPengajuan), customerId: customer.id, title: "Armada pickup distribusi + driver",
     estValue: 0, stage: "won", date: dPengajuan, owner: "Andi (Sales)", note: "Contoh alur lengkap",
     items: [
-      { id: "pi-1", kind: "unit", unitType: "Commercial car", brand: "Mitsubishi L300", qty: 2, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "" },
-      { id: "pi-2", kind: "driver", unitType: "Driver Truck", brand: "", qty: 1, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "SIM B1 Umum" },
+      { id: "pi-1", kind: "unit", unitType: "Commercial car", brand: "Mitsubishi L300", qty: 2, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "", needDate: start },
+      { id: "pi-2", kind: "driver", unitType: "Driver Truck", brand: "", qty: 1, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "SIM B1 Umum", needDate: start, gender: "male" },
     ],
     reviewNote: "Unit & driver tersedia, lanjut cost structure", reviewedAt: dReview,
     history: [

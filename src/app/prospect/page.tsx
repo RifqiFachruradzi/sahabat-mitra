@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Calculator, CheckCircle2, Eye, FileText, Handshake, LayoutGrid, List, Pencil, Plus, Trash2, XCircle } from "lucide-react";
+import { CopyPlus, Calculator, CheckCircle2, Eye, FileText, Handshake, LayoutGrid, List, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import clsx from "clsx";
 import { Badge, Button, Card, DataTable, Field, IconButton, Input, KV, Modal, NumberInput, PageHeader, Select, Textarea, toast, useConfirm } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
@@ -10,9 +10,9 @@ import { useLookup, useStore } from "@/lib/store";
 import { typeGroups, typeForKind } from "@/lib/options";
 import { modelsFor } from "@/lib/unitModels";
 import { ModelInput } from "@/components/ModelInput";
-import { KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit } from "@/lib/kinds";
+import { GENDER_LABEL, GENDER_OPTIONS, KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit, itemsSummary } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
-import type { Deal, DealStage, ItemKind, ProspectItem } from "@/lib/types";
+import type { Deal, DealStage, Gender, ItemKind, ProspectItem } from "@/lib/types";
 import { fmtCompact, fmtDate, fmtIDR, nextNo, todayISO, uid } from "@/lib/format";
 
 const COLUMNS: { key: DealStage | "closed"; label: string; color: string; stages: DealStage[] }[] = [
@@ -24,7 +24,7 @@ const COLUMNS: { key: DealStage | "closed"; label: string; color: string; stages
 ];
 
 const blankItem = (kind: ItemKind = "unit"): ProspectItem => ({
-  id: uid(), kind, unitType: typeForKind(kind), brand: "", qty: 1, duration: kind === "daily" ? 7 : 12, location: "", note: "",
+  id: uid(), kind, unitType: typeForKind(kind), brand: "", qty: 1, duration: kind === "daily" ? 7 : 12, location: "", note: "", needDate: "", gender: kind === "driver" ? "any" : undefined,
 });
 
 export default function ProspectPage() {
@@ -62,11 +62,13 @@ export default function ProspectPage() {
 
   const save = () => {
     if (!edit) return;
-    if (!edit.customerId || !edit.title) return toast("Customer & judul wajib diisi", "error");
+    if (!edit.customerId) return toast("Customer wajib diisi", "error");
     if (!edit.items.length) return toast("Tambahkan minimal satu kebutuhan", "error");
     if (edit.items.some((i) => i.qty <= 0 || i.duration <= 0)) return toast("Qty dan durasi harus > 0", "error");
+    if (edit.items.some((i) => !i.needDate)) return toast("Tanggal kebutuhan wajib diisi di setiap baris", "error");
     const exists = deals.some((d) => d.id === edit.id);
-    upsert("deals", exists ? edit : { ...edit, history: [{ date: edit.date, action: "Pengajuan kebutuhan customer" }] });
+    const d = { ...edit, title: edit.title.trim() || itemsSummary(edit.items) };
+    upsert("deals", exists ? d : { ...d, history: [{ date: edit.date, action: "Pengajuan kebutuhan customer" }] });
     toast(exists ? "Prospect diperbarui" : "Pengajuan kebutuhan tersimpan, menunggu review");
     setEdit(null);
   };
@@ -172,7 +174,7 @@ export default function ProspectPage() {
           ]} />
       )}
 
-      <Modal open={!!edit} onClose={() => setEdit(null)} size="xl" title={edit && deals.some((d) => d.id === edit.id) ? "Ubah Pengajuan" : "Pengajuan Kebutuhan Customer"}
+      <Modal open={!!edit} onClose={() => setEdit(null)} size="full" title={edit && deals.some((d) => d.id === edit.id) ? "Ubah Pengajuan" : "Pengajuan Kebutuhan Customer"}
         footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Batal</Button><Button onClick={save}>Simpan Pengajuan</Button></>}>
         {edit && (
           <div className="space-y-4">
@@ -182,31 +184,33 @@ export default function ProspectPage() {
               <Field label="Customer" required className="col-span-2" hint="Customer harus terdaftar di master data (status aktif / pending)">
                 <Select value={edit.customerId} options={custOpts} placeholder="Pilih customer" onChange={(e) => setEdit({ ...edit, customerId: e.target.value })} />
               </Field>
-              <Field label="Judul Kebutuhan" required className="col-span-2"><Input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="mis. Armada distribusi Jabodetabek" /></Field>
+              <Field label="Judul Kebutuhan" className="col-span-2" hint="Opsional, otomatis dari daftar kebutuhan bila kosong"><Input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="mis. Armada distribusi Jabodetabek" /></Field>
               <Field label="Sales / PIC"><Input value={edit.owner} onChange={(e) => setEdit({ ...edit, owner: e.target.value })} /></Field>
               <Field label="Estimasi Nilai (Rp)" hint="Opsional, untuk pipeline"><NumberInput value={edit.estValue} onChange={(v) => setEdit({ ...edit, estValue: v })} /></Field>
             </div>
             <div className="rounded-lg border border-slate-200">
               <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold uppercase text-slate-500">Kebutuhan Customer</div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] text-sm">
+                <table className="w-full min-w-[1200px] text-sm">
                   <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
-                    <tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe</th><th className="p-2 text-left">Merk / Model (preferensi)</th><th className="w-20 p-2 text-right">Qty</th><th className="w-28 p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th /></tr>
+                    <tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe</th><th className="p-2 text-left">Merk / Model (preferensi)</th><th className="p-2 text-left">Jenis Kelamin</th><th className="w-20 p-2 text-right">Qty</th><th className="p-2 text-left">Tanggal Kebutuhan</th><th className="w-28 p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th /></tr>
                   </thead>
                   <tbody>
                     {edit.items.map((it, i) => (
                       <tr key={it.id} className="border-t border-slate-100">
-                        <td className="w-56 min-w-[14.5rem] p-1.5"><Select value={it.kind} options={KIND_OPTIONS} onChange={(e) => {
+                        <td className="min-w-[14.5rem] p-1.5"><Select value={it.kind} options={KIND_OPTIONS} onChange={(e) => {
                           const kind = e.target.value as ItemKind;
                           const unitType = typeForKind(kind, it.unitType);
-                          setItem(i, { kind, unitType, brand: unitType !== it.unitType && modelsFor(it.unitType).includes(it.brand) ? "" : it.brand, duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
+                          setItem(i, { kind, unitType, gender: kind === "driver" ? it.gender ?? "any" : undefined, brand: unitType !== it.unitType && modelsFor(it.unitType).includes(it.brand) ? "" : it.brand, duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
                         }} /></td>
-                        <td className="w-52 min-w-[13rem] p-1.5">{<Select value={it.unitType} groups={typeGroups(it.kind, it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value, brand: modelsFor(it.unitType).includes(it.brand) ? "" : it.brand })} />}</td>
-                        <td className="p-1.5">{it.kind === "driver" ? <Input value={it.brand} placeholder="mis. SIM B1, pengalaman 3 thn" onChange={(e) => setItem(i, { brand: e.target.value })} /> : <ModelInput type={it.unitType} value={it.brand} onChange={(v) => setItem(i, { brand: v })} />}</td>
-                        <td className="p-1.5"><NumberInput value={it.qty} onChange={(v) => setItem(i, { qty: v })} /></td>
-                        <td className="p-1.5"><div className="flex items-center gap-1"><NumberInput value={it.duration} onChange={(v) => setItem(i, { duration: v })} /><span className="text-xs text-slate-500">{durationUnit(it.kind)}</span></div></td>
-                        <td className="p-1.5"><Input value={it.location} onChange={(e) => setItem(i, { location: e.target.value })} /></td>
-                        <td><IconButton icon={Trash2} title="Hapus" tone="rose" onClick={() => setEdit({ ...edit, items: edit.items.filter((_, j) => j !== i) })} /></td>
+                        <td className="min-w-[12rem] p-1.5">{<Select value={it.unitType} groups={typeGroups(it.kind, it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value, brand: modelsFor(it.unitType).includes(it.brand) ? "" : it.brand })} />}</td>
+                        <td className="min-w-[11rem] p-1.5">{it.kind === "driver" ? <Input value={it.brand} placeholder="mis. SIM B1, 3 thn" onChange={(e) => setItem(i, { brand: e.target.value })} /> : <ModelInput type={it.unitType} value={it.brand} onChange={(v) => setItem(i, { brand: v })} />}</td>
+                        <td className="min-w-[9.5rem] p-1.5">{it.kind === "driver" ? <Select value={it.gender ?? "any"} options={GENDER_OPTIONS} onChange={(e) => setItem(i, { gender: e.target.value as Gender })} /> : <div className="px-3 text-slate-300">-</div>}</td>
+                        <td className="w-20 min-w-[4.5rem] p-1.5"><NumberInput value={it.qty} onChange={(v) => setItem(i, { qty: v })} /></td>
+                        <td className="min-w-[9.5rem] p-1.5"><Input type="date" value={it.needDate ?? ""} onChange={(e) => setItem(i, { needDate: e.target.value })} /></td>
+                        <td className="min-w-[6.5rem] p-1.5"><div className="flex items-center gap-1"><NumberInput value={it.duration} onChange={(v) => setItem(i, { duration: v })} /><span className="text-xs text-slate-500">{durationUnit(it.kind)}</span></div></td>
+                        <td className="min-w-[9rem] p-1.5"><Input value={it.location} onChange={(e) => setItem(i, { location: e.target.value })} /></td>
+                        <td className="whitespace-nowrap pr-1"><IconButton icon={CopyPlus} title="Tambah baris dengan tanggal kebutuhan berbeda" onClick={() => setEdit({ ...edit, items: [...edit.items.slice(0, i + 1), { ...it, id: uid(), needDate: "" }, ...edit.items.slice(i + 1)] })} /><IconButton icon={Trash2} title="Hapus" tone="rose" onClick={() => setEdit({ ...edit, items: edit.items.filter((_, j) => j !== i) })} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -235,14 +239,15 @@ export default function ProspectPage() {
             </div>
             <Card title="Kebutuhan Customer" bodyClass="p-0">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe / Spesifikasi</th><th className="p-2 text-right">Qty</th><th className="p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th className="p-2 text-center">Cost Str.</th></tr></thead>
+                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe / Spesifikasi</th><th className="p-2 text-right">Qty</th><th className="p-2 text-left">Tgl Kebutuhan</th><th className="p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th><th className="p-2 text-center">Cost Str.</th></tr></thead>
                 <tbody>{view.items.map((it) => {
                   const has = costStructures.some((c) => c.dealId === view.id && c.itemId === it.id);
                   return (
                     <tr key={it.id} className="border-t border-slate-100">
                       <td className="p-2"><Badge tone={it.kind === "unit" ? "brand" : it.kind === "driver" ? "violet" : "amber"}>{KIND_LABEL[it.kind]}</Badge></td>
-                      <td className="p-2">{it.unitType}<div className="text-xs text-slate-500">{it.brand}</div></td>
+                      <td className="p-2">{it.unitType}<div className="text-xs text-slate-500">{[it.brand, it.kind === "driver" && it.gender ? GENDER_LABEL[it.gender] : ""].filter(Boolean).join(" · ")}</div></td>
                       <td className="p-2 text-right">{it.qty}</td>
+                    <td className="p-2 whitespace-nowrap">{it.needDate ? fmtDate(it.needDate) : "-"}</td>
                       <td className="p-2 text-right">{it.duration} {durationUnit(it.kind)}</td>
                       <td className="p-2 text-xs">{it.location || "-"}</td>
                       <td className="p-2 text-center">{has ? <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-600" /> : <span className="text-slate-300">-</span>}</td>

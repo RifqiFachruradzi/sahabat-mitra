@@ -223,7 +223,7 @@ export function Modal({
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "full";
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
@@ -243,7 +243,7 @@ export function Modal({
         ref={panel}
         className={clsx(
           "relative w-full rounded-lg border border-slate-200 bg-white shadow-xl",
-          { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl" }[size],
+          { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl", full: "max-w-[min(96vw,1600px)]" }[size],
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">

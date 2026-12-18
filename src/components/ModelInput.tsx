@@ -9,7 +9,7 @@ export function ModelInput({ type, value, onChange, placeholder }: { type: strin
   const list = modelsFor(type);
   return (
     <>
-      <Input value={value} list={list.length ? id : undefined} placeholder={placeholder ?? (list.length ? `Pilih / ketik (${list.length} pilihan)` : "mis. Toyota Hiace")} onChange={(e) => onChange(e.target.value)} />
+      <Input value={value} list={list.length ? id : undefined} placeholder={placeholder ?? (list.length ? "Pilih / ketik merk" : "mis. Toyota Hiace")} onChange={(e) => onChange(e.target.value)} />
       {list.length > 0 && <datalist id={id}>{list.map((m) => <option key={m} value={m} />)}</datalist>}
     </>
   );
