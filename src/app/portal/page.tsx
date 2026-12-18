@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
-import { ArrowRight, ClipboardList, FileSignature, FileText, LayoutDashboard, ReceiptText, Wallet } from "lucide-react";
-import { Button, Card, DataTable, KV, PageHeader, Stat } from "@/components/ui";
+import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ClipboardList, FileSignature, FileText, LayoutDashboard, ReceiptText, Wallet } from "lucide-react";
+import { Button, Card, DataTable, KV, Modal, PageHeader, Stat } from "@/components/ui";
+import { DealDetail, STAGE_TEXT } from "@/components/DealDetail";
+import { itemsSummary } from "@/lib/kinds";
+import type { Deal } from "@/lib/types";
 import { StatusBadge } from "@/components/status";
 import { LegalDocs } from "@/components/LegalDocs";
 import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
@@ -18,6 +21,8 @@ export default function PortalHome() {
   const me = useMyCustomer();
   const { deals, quotations, contracts } = useStore();
   const allViews = useInvoiceViews();
+  const [openList, setOpenList] = useState(false);
+  const [detail, setDetail] = useState<Deal | null>(null);
   const views = useMemo(() => allViews.filter((v) => v.customerId === me?.id && v.status === "posted"), [allViews, me]);
 
   if (!me) return <MissingEntity what="pelanggan" />;
@@ -34,7 +39,7 @@ export default function PortalHome() {
         actions={me.status === "active" && <Link href="/portal/pengajuan"><Button icon={ClipboardList}>Ajukan Kebutuhan</Button></Link>} />
       <AccountStatus status={me.status} reason={me.statusReason} />
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={ClipboardList} label="Pengajuan Berjalan" value={openDeals.length} format={(n) => `${Math.round(n)}`} tone="amber" hint={`${myDeals.length} pengajuan total`} />
+        <Stat icon={ClipboardList} label="Pengajuan Berjalan" value={openDeals.length} format={(n) => `${Math.round(n)}`} tone="amber" hint={`${myDeals.length} pengajuan total · klik untuk detail`} onClick={() => { setDetail(openDeals.length === 1 ? openDeals[0] : null); setOpenList(true); }} />
         <Stat icon={FileText} label="Penawaran Menunggu" value={waitingQuote.length} format={(n) => `${Math.round(n)}`} tone="violet" hint={waitingQuote.length ? <Link className="text-brand-700 hover:underline" href="/portal/penawaran">Tinjau penawaran</Link> : "Tidak ada"} />
         <Stat icon={FileSignature} label="Kontrak Aktif" value={activeContracts.length} format={(n) => `${Math.round(n)}`} tone="sky" />
         <Stat icon={Wallet} label="Sisa Tagihan" value={outstanding} format={fmtCompact} tone={overdue.length ? "rose" : "emerald"} hint={overdue.length ? `${overdue.length} invoice lewat jatuh tempo` : "Tidak ada tunggakan"} />
@@ -65,6 +70,34 @@ export default function PortalHome() {
         </Card>
       </div>
       <div className="mt-5"><LegalDocs c={me} /></div>
+
+      <Modal open={openList} onClose={() => { setOpenList(false); setDetail(null); }} size="lg"
+        title={detail ? `Pengajuan ${detail.no}` : `Pengajuan Berjalan (${openDeals.length})`}
+        footer={<>
+          {detail && openDeals.length > 1 && <Button variant="secondary" icon={ArrowLeft} onClick={() => setDetail(null)}>Kembali ke daftar</Button>}
+          <Link href="/portal/pengajuan"><Button variant={detail ? "secondary" : "primary"} icon={ArrowRight}>Kelola di Pengajuan</Button></Link>
+        </>}>
+        {detail ? <DealDetail deal={detail} /> : openDeals.length === 0 ? (
+          <div className="py-8 text-center text-sm text-slate-500">Tidak ada pengajuan yang sedang berjalan</div>
+        ) : (
+          <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+            {[...openDeals].reverse().map((d) => {
+              const need = d.items.map((it) => it.needDate).filter(Boolean).sort()[0];
+              return (
+                <button key={d.id} onClick={() => setDetail(d)} className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-slate-50">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2"><span className="font-mono text-xs font-semibold">{d.no}</span><span className="text-xs text-slate-400">{fmtDate(d.date)}</span></div>
+                    <div className="mt-0.5 truncate text-sm font-medium text-slate-800">{itemsSummary(d.items)}</div>
+                    <div className="text-xs text-slate-500">{STAGE_TEXT[d.stage]}{need ? ` · Dibutuhkan mulai ${fmtDate(need)}` : ""}</div>
+                  </div>
+                  <StatusBadge status={d.stage} />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

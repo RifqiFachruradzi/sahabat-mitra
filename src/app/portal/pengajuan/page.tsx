@@ -1,16 +1,16 @@
 "use client";
 import { useState } from "react";
 import { Ban, CopyPlus, ClipboardList, Eye, Pencil, Plus, Trash2 } from "lucide-react";
-import clsx from "clsx";
-import { Badge, Button, Card, DataTable, Field, IconButton, Input, KV, Modal, useConfirm, NumberInput, PageHeader, Select, Textarea, toast } from "@/components/ui";
+import { Button, DataTable, Field, IconButton, Input, Modal, useConfirm, NumberInput, PageHeader, Select, Textarea, toast } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
+import { DealDetail, STAGE_TEXT } from "@/components/DealDetail";
 import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
 import { useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
 import { typeGroups, typeForKind } from "@/lib/options";
 import { modelsFor } from "@/lib/unitModels";
 import { ModelInput } from "@/components/ModelInput";
-import { GENDER_LABEL, GENDER_OPTIONS, KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit, itemsSummary } from "@/lib/kinds";
+import { GENDER_OPTIONS, KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit, itemsSummary } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
 import type { Deal, Gender, ItemKind, ProspectItem } from "@/lib/types";
 import { fmtDate, nextNo, todayISO, uid } from "@/lib/format";
@@ -18,17 +18,6 @@ import { fmtDate, nextNo, todayISO, uid } from "@/lib/format";
 const blankItem = (kind: ItemKind = "unit"): ProspectItem => ({
   id: uid(), kind, unitType: typeForKind(kind), brand: "", qty: 1, duration: kind === "daily" ? 7 : 12, location: "", note: "", needDate: "", gender: kind === "driver" ? "any" : undefined,
 });
-
-/** Status yang ditampilkan ke pelanggan (tahapan internal disederhanakan) */
-const STAGE_TEXT: Record<Deal["stage"], string> = {
-  submitted: "Sedang direview",
-  confirmed: "Disetujui, penawaran sedang disiapkan",
-  quoted: "Penawaran dikirim, menunggu keputusan Anda",
-  won: "Penawaran diterima",
-  lost: "Penawaran ditolak",
-  rejected: "Pengajuan ditolak",
-  cancelled: "Dibatalkan oleh Anda",
-};
 
 export default function PortalPengajuan() {
   const ref = useStaggerIn<HTMLDivElement>();
@@ -152,41 +141,7 @@ export default function PortalPengajuan() {
           {view.stage !== "submitted" && <Button variant="danger" icon={Ban} onClick={() => cancel(view)}>Batalkan Pengajuan</Button>}
           {view.stage === "submitted" && <Button icon={Pencil} onClick={() => { setEdit(structuredClone(view)); setView(null); }}>Edit</Button>}
         </> : undefined}>
-        {view && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
-              <KV label="Tanggal">{fmtDate(view.date)}</KV>
-              <KV label="Status"><StatusBadge status={view.stage} /></KV>
-            </div>
-            <Card title="Kebutuhan" bodyClass="p-0">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Tipe / Spesifikasi</th><th className="p-2 text-right">Qty</th><th className="p-2 text-left">Tgl Kebutuhan</th><th className="p-2 text-right">Durasi</th><th className="p-2 text-left">Lokasi</th></tr></thead>
-                <tbody>{view.items.map((it) => (
-                  <tr key={it.id} className="border-t border-slate-100">
-                    <td className="p-2"><Badge tone={it.kind === "unit" ? "brand" : it.kind === "driver" ? "violet" : "amber"}>{KIND_LABEL[it.kind]}</Badge></td>
-                    <td className="p-2">{it.unitType}<div className="text-xs text-slate-500">{[it.brand, it.kind === "driver" && it.gender ? GENDER_LABEL[it.gender] : ""].filter(Boolean).join(" · ")}</div></td>
-                    <td className="p-2 text-right">{it.qty}</td>
-                    <td className="p-2 whitespace-nowrap">{it.needDate ? fmtDate(it.needDate) : "-"}</td>
-                    <td className="p-2 text-right">{it.duration} {durationUnit(it.kind)}</td>
-                    <td className="p-2 text-xs">{it.location || "-"}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </Card>
-            {view.stage === "rejected" && view.reviewNote && <div className={clsx("rounded-lg bg-rose-50 p-3 text-sm text-rose-800")}><b>Alasan:</b> {view.reviewNote}</div>}
-            <Card title="Riwayat" bodyClass="p-0">
-              <ol className="relative ml-5 border-l border-slate-200 py-3">
-                {view.history.map((h, i) => (
-                  <li key={i} className="mb-3 ml-4">
-                    <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-brand-500" />
-                    <div className="text-sm font-medium text-slate-800">{h.action}</div>
-                    <div className="text-xs text-slate-500">{fmtDate(h.date)}</div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-          </div>
-        )}
+        {view && <DealDetail deal={view} />}
       </Modal>
       {node}
     </div>

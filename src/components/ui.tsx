@@ -158,12 +158,15 @@ export function Stat({
   format,
   hint,
   tone = "brand",
+  onClick,
 }: {
   icon: LucideIcon;
   label: string;
   value: number;
   format: (v: number) => string;
   hint?: ReactNode;
+  /** Bila diisi, kartu dapat diklik */
+  onClick?: () => void;
   tone?: "brand" | "emerald" | "amber" | "rose" | "sky" | "violet";
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -172,10 +175,12 @@ export function Stat({
   }, [value, format]);
   // Netral: hanya status negatif (rose) yang diberi warna pada nilai
   return (
-    <div data-anim className="rounded-lg border border-slate-200 bg-white px-5 py-4">
+    <div data-anim
+      className={clsx("rounded-lg border border-slate-200 bg-white px-5 py-4", onClick && "cursor-pointer transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500")}
+      {...(onClick ? { role: "button", tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } } : {})}>
       <div className="flex items-center justify-between gap-3">
         <p className="truncate text-[13px] font-medium text-slate-500">{label}</p>
-        <Icon className="h-4 w-4 shrink-0 text-slate-300" />
+        {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" /> : <Icon className="h-4 w-4 shrink-0 text-slate-300" />}
       </div>
       <div ref={ref} className={clsx("mt-2 truncate text-2xl font-semibold tracking-tight tabular-nums", tone === "rose" && value > 0 ? "text-red-700" : "text-slate-900")}>
         {format(value)}
