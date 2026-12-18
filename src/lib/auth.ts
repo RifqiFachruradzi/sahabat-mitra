@@ -15,6 +15,12 @@ export const DEMO_ACCOUNTS = {
   vendor: { email: "vendor@contoh.co.id", password: "vendor123" },
 };
 
+/**
+ * Mode pengembangan: email & password TIDAK dicek saat login.
+ * Default aktif. Matikan dengan environment variable NEXT_PUBLIC_DEV_LOGIN=false (mis. di Vercel), lalu redeploy.
+ */
+export const DEV_LOGIN = process.env.NEXT_PUBLIC_DEV_LOGIN !== "false";
+
 export const ROLE_LABEL: Record<UserRole, string> = { admin: "Staf Internal", customer: "Pelanggan", vendor: "Vendor" };
 export const ROLE_HOME: Record<UserRole, string> = { admin: "/", customer: "/portal", vendor: "/mitra" };
 
@@ -30,6 +36,8 @@ interface AuthStore {
   users: AppUser[];
   sessionId: string | null;
   login: (email: string, password: string, roles: UserRole[]) => Promise<AppUser | string>;
+  /** Login tanpa cek password (mode pengembangan) */
+  loginAs: (id: string) => void;
   register: (u: Omit<AppUser, "id" | "passwordHash" | "createdAt">, password: string) => Promise<AppUser | string>;
   createUser: (u: Omit<AppUser, "id" | "passwordHash" | "createdAt">, password: string) => Promise<AppUser | string>;
   setPassword: (id: string, password: string) => Promise<void>;
@@ -52,6 +60,7 @@ export const useAuth = create<AuthStore>()(
         set({ sessionId: u.id });
         return u;
       },
+      loginAs: (id) => set({ sessionId: id }),
       register: async (data, password) => {
         const email = normEmail(data.email);
         if (get().users.some((x) => x.email === email)) return "Email sudah terdaftar";

@@ -23,6 +23,8 @@ Halaman `/login` dan `/register` memisahkan akun **Pelanggan** dan **Vendor**:
 | Vendor | Data perusahaan, kategori vendor, rekening, PIC → tercatat di Master Vendor (status *pending*) | Portal vendor: status verifikasi, ubah profil, daftar pekerjaan/biaya (Other Cost) yang ditugaskan |
 | Staf internal | Ditambahkan di menu **Pengguna** | Seluruh menu AR (akun awal `admin@arms.local` / `admin123`, segera ganti password) |
 
+> **Mode pengembangan (default aktif):** email & password tidak dicek saat login; cukup pilih Pelanggan / Vendor / Staf internal lalu klik Masuk. Jika belum ada akun untuk peran tsb, dibuat akun uji otomatis. Matikan dengan environment variable `NEXT_PUBLIC_DEV_LOGIN=false` di Vercel lalu redeploy.
+
 > Catatan: autentikasi saat ini berjalan di browser (akun & sesi di localStorage, password di-hash SHA-256). Cocok untuk demo, **bukan** pengamanan produksi. Untuk produksi gunakan backend auth + database (mis. Supabase Auth / NextAuth + PostgreSQL).
 
 ## Modul
