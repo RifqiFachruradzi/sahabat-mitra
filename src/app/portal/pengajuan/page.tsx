@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { CopyPlus, ClipboardList, Eye, Plus, Trash2 } from "lucide-react";
+import { Ban, CopyPlus, ClipboardList, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
-import { Badge, Button, Card, DataTable, Field, IconButton, Input, KV, Modal, NumberInput, PageHeader, Select, Textarea, toast } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, IconButton, Input, KV, Modal, useConfirm, NumberInput, PageHeader, Select, Textarea, toast } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
 import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
 import { useStore } from "@/lib/store";
@@ -27,12 +27,14 @@ const STAGE_TEXT: Record<Deal["stage"], string> = {
   won: "Penawaran diterima",
   lost: "Penawaran ditolak",
   rejected: "Pengajuan ditolak",
+  cancelled: "Dibatalkan oleh Anda",
 };
 
 export default function PortalPengajuan() {
   const ref = useStaggerIn<HTMLDivElement>();
   const me = useMyCustomer();
-  const { deals, upsert } = useStore();
+  const { deals, quotations, upsert, patch, remove } = useStore();
+  const { ask, node } = useConfirm();
   const [edit, setEdit] = useState<Deal | null>(null);
   const [view, setView] = useState<Deal | null>(null);
   if (!me) return <MissingEntity what="pelanggan" />;
@@ -50,12 +52,43 @@ export default function PortalPengajuan() {
     if (!edit.items.length) return toast("Tambahkan minimal satu kebutuhan", "error");
     if (edit.items.some((i) => i.qty <= 0 || i.duration <= 0)) return toast("Qty dan durasi harus lebih dari 0", "error");
     if (edit.items.some((i) => !i.needDate)) return toast("Tanggal kebutuhan wajib diisi di setiap baris", "error");
-    upsert("deals", { ...edit, title: itemsSummary(edit.items), no: nextNo("PRS", deals), date: todayISO(), history: [{ date: todayISO(), action: "Pengajuan kebutuhan customer", note: "Diajukan melalui portal pelanggan" }] });
-    toast("Pengajuan terkirim dan akan direview tim kami");
+    const exists = deals.find((d) => d.id === edit.id);
+    if (exists) {
+      if (exists.stage !== "submitted") return toast("Pengajuan sudah diproses dan tidak dapat diubah", "error");
+      upsert("deals", { ...edit, title: itemsSummary(edit.items), history: [...exists.history, { date: todayISO(), action: "Pengajuan diubah customer", note: "Diubah melalui portal pelanggan" }] });
+      toast("Perubahan pengajuan tersimpan");
+    } else {
+      upsert("deals", { ...edit, title: itemsSummary(edit.items), no: nextNo("PRS", deals), date: todayISO(), history: [{ date: todayISO(), action: "Pengajuan kebutuhan customer", note: "Diajukan melalui portal pelanggan" }] });
+      toast("Pengajuan terkirim dan akan direview tim kami");
+    }
     setEdit(null);
   };
 
   const summary = (d: Deal) => itemsSummary(d.items);
+
+  const del = async (d: Deal) => {
+    if (!(await ask("Hapus pengajuan?", <>Pengajuan <b>{d.no}</b> belum diproses dan akan dihapus permanen.</>, { tone: "danger" }))) return;
+    remove("deals", d.id);
+    toast("Pengajuan dihapus");
+    setView(null);
+  };
+  const cancel = async (d: Deal) => {
+    const reason = await ask("Batalkan pengajuan?", <>Pengajuan <b>{d.no}</b> sedang diproses tim kami. Mohon sebutkan alasan pembatalan.</>, { tone: "danger", withReason: true });
+    if (!reason) return;
+    quotations.filter((q) => q.dealId === d.id && (q.status === "sent" || q.status === "draft"))
+      .forEach((q) => patch("quotations", q.id, { status: "rejected", note: `${q.note}\nDibatalkan customer: ${reason}`.trim() }));
+    patch("deals", d.id, { stage: "cancelled", history: [...d.history, { date: todayISO(), action: "Dibatalkan customer", note: reason }] });
+    toast("Pengajuan dibatalkan");
+    setView(null);
+  };
+  const actions = (d: Deal) => (
+    <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+      <IconButton icon={Eye} title="Detail" onClick={() => setView(d)} />
+      {d.stage === "submitted" && <IconButton icon={Pencil} title="Edit" onClick={() => setEdit(structuredClone(d))} />}
+      {d.stage === "submitted" && <IconButton icon={Trash2} title="Hapus" tone="rose" onClick={() => del(d)} />}
+      {(d.stage === "confirmed" || d.stage === "quoted") && <IconButton icon={Ban} title="Batalkan" tone="rose" onClick={() => cancel(d)} />}
+    </div>
+  );
 
   return (
     <div ref={ref}>
@@ -68,11 +101,11 @@ export default function PortalPengajuan() {
           { key: "date", header: "Tanggal", render: (d) => fmtDate(d.date) },
           { key: "t", header: "Kebutuhan", render: (d) => <div className="font-medium">{summary(d)}</div> },
           { key: "s", header: "Status", render: (d) => <div><StatusBadge status={d.stage} /><div className="mt-0.5 text-[11px] text-slate-500">{STAGE_TEXT[d.stage]}</div></div> },
-          { key: "a", header: "", align: "right", render: (d) => <IconButton icon={Eye} title="Detail" onClick={(e) => { e.stopPropagation(); setView(d); }} /> },
+          { key: "a", header: "", align: "right", render: actions },
         ]} />
 
-      <Modal open={!!edit} onClose={() => setEdit(null)} size="full" title="Pengajuan Penawaran"
-        footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Batal</Button><Button onClick={save}>Kirim Pengajuan</Button></>}>
+      <Modal open={!!edit} onClose={() => setEdit(null)} size="full" title={edit && deals.some((d) => d.id === edit.id) ? `Edit Pengajuan ${edit.no}` : "Pengajuan Penawaran"}
+        footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Batal</Button><Button onClick={save}>{edit && deals.some((d) => d.id === edit.id) ? "Simpan Perubahan" : "Kirim Pengajuan"}</Button></>}>
         {edit && (
           <div className="space-y-4">
             <div className="rounded-lg border border-slate-200">
@@ -113,7 +146,12 @@ export default function PortalPengajuan() {
         )}
       </Modal>
 
-      <Modal open={!!view} onClose={() => setView(null)} size="lg" title={`Pengajuan ${view?.no ?? ""}`}>
+      <Modal open={!!view} onClose={() => setView(null)} size="lg" title={`Pengajuan ${view?.no ?? ""}`}
+        footer={view && (view.stage === "submitted" || view.stage === "confirmed" || view.stage === "quoted") ? <>
+          {view.stage === "submitted" && <Button variant="danger" icon={Trash2} onClick={() => del(view)}>Hapus</Button>}
+          {view.stage !== "submitted" && <Button variant="danger" icon={Ban} onClick={() => cancel(view)}>Batalkan Pengajuan</Button>}
+          {view.stage === "submitted" && <Button icon={Pencil} onClick={() => { setEdit(structuredClone(view)); setView(null); }}>Edit</Button>}
+        </> : undefined}>
         {view && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
@@ -150,6 +188,7 @@ export default function PortalPengajuan() {
           </div>
         )}
       </Modal>
+      {node}
     </div>
   );
 }

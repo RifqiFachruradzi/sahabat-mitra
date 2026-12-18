@@ -20,7 +20,7 @@ const COLUMNS: { key: DealStage | "closed"; label: string; color: string; stages
   { key: "confirmed", label: "Confirmed - Cost Structure", color: "bg-slate-500", stages: ["confirmed"] },
   { key: "quoted", label: "Penawaran", color: "bg-violet-500", stages: ["quoted"] },
   { key: "won", label: "Won / Deal", color: "bg-emerald-500", stages: ["won"] },
-  { key: "closed", label: "Rejected / Lost", color: "bg-rose-500", stages: ["rejected", "lost"] },
+  { key: "closed", label: "Rejected / Lost / Batal", color: "bg-rose-500", stages: ["rejected", "lost", "cancelled"] },
 ];
 
 const blankItem = (kind: ItemKind = "unit"): ProspectItem => ({

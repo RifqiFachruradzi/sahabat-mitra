@@ -57,7 +57,7 @@ export interface Customer {
 }
 
 /** Status prospect: pengajuan customer -> review -> cost structure -> penawaran -> won/lost */
-export type DealStage = "submitted" | "confirmed" | "rejected" | "quoted" | "won" | "lost";
+export type DealStage = "submitted" | "confirmed" | "rejected" | "quoted" | "won" | "lost" | "cancelled";
 
 /** Jenis kebutuhan customer */
 export type ItemKind = "unit" | "driver" | "daily";
