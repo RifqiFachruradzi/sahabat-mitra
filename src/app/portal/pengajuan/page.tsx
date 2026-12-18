@@ -8,6 +8,8 @@ import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
 import { useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
 import { typeGroups, typeForKind } from "@/lib/options";
+import { modelsFor } from "@/lib/unitModels";
+import { ModelInput } from "@/components/ModelInput";
 import { KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
 import type { Deal, ItemKind, ProspectItem } from "@/lib/types";
@@ -85,10 +87,11 @@ export default function PortalPengajuan() {
                       <tr key={it.id} className="border-t border-slate-100">
                         <td className="w-56 min-w-[14.5rem] p-1.5"><Select value={it.kind} options={KIND_OPTIONS} onChange={(e) => {
                           const kind = e.target.value as ItemKind;
-                          setItem(i, { kind, unitType: typeForKind(kind, it.unitType), duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
+                          const unitType = typeForKind(kind, it.unitType);
+                          setItem(i, { kind, unitType, brand: unitType !== it.unitType && modelsFor(it.unitType).includes(it.brand) ? "" : it.brand, duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
                         }} /></td>
-                        <td className="w-52 min-w-[13rem] p-1.5">{<Select value={it.unitType} groups={typeGroups(it.kind, it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value })} />}</td>
-                        <td className="p-1.5"><Input value={it.brand} placeholder={it.kind === "driver" ? "mis. SIM B1, pengalaman 3 thn" : "mis. Toyota Hiace"} onChange={(e) => setItem(i, { brand: e.target.value })} /></td>
+                        <td className="w-52 min-w-[13rem] p-1.5">{<Select value={it.unitType} groups={typeGroups(it.kind, it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value, brand: modelsFor(it.unitType).includes(it.brand) ? "" : it.brand })} />}</td>
+                        <td className="p-1.5">{it.kind === "driver" ? <Input value={it.brand} placeholder="mis. SIM B1, pengalaman 3 thn" onChange={(e) => setItem(i, { brand: e.target.value })} /> : <ModelInput type={it.unitType} value={it.brand} onChange={(v) => setItem(i, { brand: v })} />}</td>
                         <td className="p-1.5"><NumberInput value={it.qty} onChange={(v) => setItem(i, { qty: v })} /></td>
                         <td className="p-1.5"><div className="flex items-center gap-1"><NumberInput value={it.duration} onChange={(v) => setItem(i, { duration: v })} /><span className="text-xs text-slate-500">{durationUnit(it.kind)}</span></div></td>
                         <td className="p-1.5"><Input value={it.location} onChange={(e) => setItem(i, { location: e.target.value })} /></td>
