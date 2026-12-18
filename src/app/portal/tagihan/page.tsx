@@ -6,32 +6,28 @@ import { StatusBadge } from "@/components/status";
 import { MissingEntity } from "@/components/AccountStatus";
 import { useInvoiceViews, useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
-import { contractMonthly } from "@/lib/ar";
-import { durationUnit, itemLabel } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
 import type { InvoiceView } from "@/lib/ar";
 import { fmtDate, fmtIDR, fmtPeriod } from "@/lib/format";
 
 export default function PortalTagihan() {
-  const [tab, setTab] = useState<"invoice" | "kontrak" | "bayar">("invoice");
+  const [tab, setTab] = useState<"invoice" | "bayar">("invoice");
   const ref = useStaggerIn<HTMLDivElement>([tab]);
   const me = useMyCustomer();
-  const { contracts, payments, invoices } = useStore();
+  const { payments, invoices } = useStore();
   const allViews = useInvoiceViews();
   const views = useMemo(() => allViews.filter((v) => v.customerId === me?.id && v.status === "posted").reverse(), [allViews, me]);
   const [view, setView] = useState<InvoiceView | null>(null);
   if (!me) return <MissingEntity what="pelanggan" />;
-  const myContracts = contracts.filter((k) => k.customerId === me.id && k.status !== "draft").reverse();
   const myPayments = payments.filter((p) => p.customerId === me.id).reverse();
   const out = views.reduce((s, v) => s + v.outstanding, 0);
 
   return (
     <div ref={ref}>
-      <PageHeader icon={ReceiptText} title="Kontrak & Tagihan" description={`Sisa tagihan saat ini ${fmtIDR(out)}`} />
+      <PageHeader icon={ReceiptText} title="Tagihan" description={`Sisa tagihan saat ini ${fmtIDR(out)}`} />
       <div data-anim className="mb-4">
         <Tabs value={tab} onChange={setTab} tabs={[
           { value: "invoice", label: "Invoice", count: views.length },
-          { value: "kontrak", label: "Kontrak", count: myContracts.length },
           { value: "bayar", label: "Riwayat Pembayaran", count: myPayments.length },
         ]} />
       </div>
@@ -45,17 +41,6 @@ export default function PortalTagihan() {
             { key: "p", header: "Dibayar + Retur", align: "right", render: (v) => fmtIDR(v.paid + v.returned) },
             { key: "o", header: "Sisa", align: "right", render: (v) => fmtIDR(v.outstanding), footer: fmtIDR(out) },
             { key: "s", header: "Status", render: (v) => <StatusBadge status={v.displayStatus} /> },
-          ]} />
-      )}
-      {tab === "kontrak" && (
-        <DataTable rows={myContracts} empty="Belum ada kontrak"
-          columns={[
-            { key: "no", header: "No. Kontrak", render: (k) => <span className="font-mono text-xs font-semibold">{k.no}</span> },
-            { key: "p", header: "Periode", render: (k) => `${fmtDate(k.startDate)} - ${fmtDate(k.endDate)}` },
-            { key: "i", header: "Isi Kontrak", render: (k) => <div className="text-xs">{k.items.map((it) => <div key={it.id}>{it.qty}× {itemLabel(it)}{it.kind === "daily" ? ` (${it.days ?? 0} ${durationUnit("daily")})` : ""}</div>)}</div> },
-            { key: "m", header: "Tagihan / Bulan", align: "right", render: (k) => fmtIDR(contractMonthly(k)) },
-            { key: "t", header: "Termin", align: "right", render: (k) => `${k.termDays} hari` },
-            { key: "s", header: "Status", render: (k) => <StatusBadge status={k.status} /> },
           ]} />
       )}
       {tab === "bayar" && (

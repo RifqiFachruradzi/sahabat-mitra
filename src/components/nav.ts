@@ -90,7 +90,8 @@ export const PORTAL_NAV: { group: string; items: NavItem[] }[] = [
     { href: "/portal", label: "Beranda", icon: LayoutDashboard },
     { href: "/portal/pengajuan", label: "Pengajuan Kebutuhan", icon: ClipboardList },
     { href: "/portal/penawaran", label: "Penawaran", icon: FileText },
-    { href: "/portal/tagihan", label: "Kontrak & Tagihan", icon: ReceiptText },
+    { href: "/portal/kontrak", label: "Kontrak", icon: FileSignature },
+    { href: "/portal/tagihan", label: "Tagihan", icon: ReceiptText },
   ] },
 ];
 
