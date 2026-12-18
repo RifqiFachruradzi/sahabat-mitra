@@ -101,9 +101,9 @@ export function buildSeed(): DataState {
     { id: "drv-1", code: "DRV-001", name: "Ahmad Fauzi", nik: "3174010101900001", licenseType: "B1 Umum", licenseExpiry: addMonths(monthStart, 24), phone: "081230000001", status: "assigned", contractId: contract.id, unitId: "unit-1", monthlyRate: 6_500_000 },
   ];
   const deployments = [
-    { id: "dep-1", date: start, contractId: contract.id, unitId: "unit-1", type: "deploy" as const, note: "Serah terima unit" },
-    { id: "dep-2", date: start, contractId: contract.id, unitId: "unit-2", type: "deploy" as const, note: "Serah terima unit" },
-    { id: "dep-3", date: start, contractId: contract.id, unitId: "unit-1", driverId: "drv-1", type: "deploy" as const, note: "Penempatan driver" },
+    { id: "dep-1", date: start, contractId: contract.id, unitId: "unit-1", type: "deploy" as const, note: "Serah terima unit", itemId: "ci-1", area: "Gudang Cakung, Jakarta Timur" },
+    { id: "dep-2", date: start, contractId: contract.id, unitId: "unit-2", type: "deploy" as const, note: "Serah terima unit", itemId: "ci-1", area: "Gudang Cakung, Jakarta Timur" },
+    { id: "dep-3", date: start, contractId: contract.id, unitId: "unit-1", driverId: "drv-1", type: "deploy" as const, note: "Penempatan driver", itemId: "ci-2", area: "Gudang Cakung, Jakarta Timur" },
   ];
 
   // Vendor penyedia jasa mobilisasi (registrasi online, sudah diverifikasi)

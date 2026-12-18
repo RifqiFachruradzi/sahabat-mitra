@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Eye, FileSignature } from "lucide-react";
 import { Card, DataTable, IconButton, KV, Modal, PageHeader, Stat } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
+import { ContractAttachment } from "@/components/ContractAttachment";
 import { MissingEntity } from "@/components/AccountStatus";
 import { useInvoiceViews, useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
@@ -15,7 +16,7 @@ import { fmtDate, fmtIDR, fmtNum } from "@/lib/format";
 export default function PortalKontrak() {
   const ref = useStaggerIn<HTMLDivElement>();
   const me = useMyCustomer();
-  const { contracts, units, drivers } = useStore();
+  const { contracts } = useStore();
   const allViews = useInvoiceViews();
   const [view, setView] = useState<Contract | null>(null);
   const mine = useMemo(() => contracts.filter((k) => k.customerId === me?.id && k.status !== "draft").reverse(), [contracts, me]);
@@ -42,10 +43,8 @@ export default function PortalKontrak() {
           { key: "a", header: "", align: "right", render: (k) => <IconButton icon={Eye} title="Detail" onClick={(e) => { e.stopPropagation(); setView(k); }} /> },
         ]} />
 
-      <Modal open={!!view} onClose={() => setView(null)} size="lg" title={`Kontrak ${view?.no ?? ""}`}>
+      <Modal open={!!view} onClose={() => setView(null)} size="xl" title={`Kontrak ${view?.no ?? ""}`}>
         {view && (() => {
-          const myUnits = units.filter((u) => u.contractId === view.id);
-          const myDrivers = drivers.filter((d) => d.contractId === view.id);
           const inv = invOf(view);
           return (
             <div className="space-y-5">
@@ -68,17 +67,7 @@ export default function PortalKontrak() {
                   ))}</tbody>
                 </table>
               </Card>
-              <Card title="Unit & Tenaga Kerja Ditempatkan" bodyClass="p-0">
-                {myUnits.length + myDrivers.length === 0 ? <div className="p-4 text-sm text-slate-500">Belum ada penempatan</div> : (
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">Jenis</th><th className="p-2 text-left">Keterangan</th><th className="p-2 text-left">Identitas</th></tr></thead>
-                    <tbody>
-                      {myUnits.map((u) => <tr key={u.id} className="border-t border-slate-100"><td className="p-2">Unit</td><td className="p-2">{u.type} · {u.brand} {u.model} {u.year}</td><td className="p-2 font-mono text-xs">{u.plate}</td></tr>)}
-                      {myDrivers.map((d) => <tr key={d.id} className="border-t border-slate-100"><td className="p-2">Tenaga Kerja</td><td className="p-2">{d.name}</td><td className="p-2 text-xs">{d.phone || "-"}</td></tr>)}
-                    </tbody>
-                  </table>
-                )}
-              </Card>
+              <ContractAttachment contract={view} customerName={me.name} />
               <div className="grid grid-cols-3 gap-4 rounded-lg border border-slate-200 p-4">
                 <KV label="Invoice Terbit">{inv.length}</KV>
                 <KV label="Total Tagihan">{fmtIDR(inv.reduce((s, v) => s + v.total, 0))}</KV>

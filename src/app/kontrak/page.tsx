@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, CheckCircle2, Eye, FileSignature, Pencil, Plus, Truck } from "lucide-react";
 import { Button, Card, DataTable, Field, IconButton, Input, KV, Modal, PageHeader, Select, Tabs, Textarea, toast, useConfirm } from "@/components/ui";
+import { ContractAttachment } from "@/components/ContractAttachment";
 import { StatusBadge } from "@/components/status";
 import { Flow } from "@/components/Flow";
 import { ItemsEditor } from "@/components/ItemsEditor";
@@ -131,7 +132,7 @@ export default function KontrakPage() {
         )}
       </Modal>
 
-      <Modal open={!!view} onClose={() => setView(null)} size="lg" title={`Kontrak ${view?.no ?? ""}`}>
+      <Modal open={!!view} onClose={() => setView(null)} size="xl" title={`Kontrak ${view?.no ?? ""}`}>
         {view && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -140,16 +141,7 @@ export default function KontrakPage() {
               <KV label="Termin">NET {view.termDays} hari</KV>
               <KV label="Nilai / Bulan">{fmtIDR(contractMonthly(view))}</KV>
             </div>
-            <Card title="Unit & Driver Terdeploy" bodyClass="p-0">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">No. Polisi</th><th className="p-2 text-left">Tipe</th><th className="p-2 text-left">Driver</th></tr></thead>
-                <tbody>{units.filter((u) => u.contractId === view.id).map((u) => (
-                  <tr key={u.id} className="border-t"><td className="p-2 font-mono text-xs">{u.plate}</td><td className="p-2">{u.type}</td><td className="p-2">{drivers.find((d) => d.unitId === u.id)?.name ?? "-"}</td></tr>
-                ))}{drivers.filter((d) => d.contractId === view.id && !d.unitId).map((d) => (
-                  <tr key={d.id} className="border-t"><td className="p-2 text-slate-400">-</td><td className="p-2">Driver</td><td className="p-2">{d.name}</td></tr>
-                ))}</tbody>
-              </table>
-            </Card>
+            <ContractAttachment contract={view} customerName={lk.customer.get(view.customerId)?.name} />
             <Card title="Invoice" bodyClass="p-0">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500"><tr><th className="p-2 text-left">No.</th><th className="p-2 text-left">Periode</th><th className="p-2 text-right">Total</th><th className="p-2 text-right">Outstanding</th><th className="p-2">Status</th></tr></thead>

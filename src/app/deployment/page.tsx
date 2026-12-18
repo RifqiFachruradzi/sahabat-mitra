@@ -12,29 +12,34 @@ import { KIND_LABEL } from "@/lib/kinds";
 
 export default function DeploymentPage() {
   const ref = useStaggerIn<HTMLDivElement>();
-  const { contracts, units, drivers, deployments, upsert, patch } = useStore();
+  const { contracts, units, drivers, deployments, quotations, deals, upsert, patch } = useStore();
   const lk = useLookup();
   const opt = useOptions();
   const cParam = useQueryParam("c");
   const [cid, setCid] = useState("");
-  const [form, setForm] = useState<{ mode: "unit" | "driver"; itemType: string; unitId: string; driverId: string; date: string } | null>(null);
+  const [form, setForm] = useState<{ mode: "unit" | "driver"; itemType: string; itemId: string; area: string; unitId: string; driverId: string; date: string } | null>(null);
   const { ask, node } = useConfirm();
 
   useEffect(() => { setCid(cParam ?? opt.activeContracts[0]?.value ?? ""); }, [cParam, opt.activeContracts]);
   const k = contracts.find((x) => x.id === cid);
   const deployed = units.filter((u) => u.contractId === cid);
+  /** Area default: lokasi pada pengajuan customer untuk item yang sama */
+  const reqArea = (kind: string, type: string) => {
+    const deal = deals.find((d) => d.id === quotations.find((q) => q.id === k?.quotationId)?.dealId);
+    return deal?.items.find((x) => x.kind === kind && x.unitType === type && x.location)?.location ?? deal?.items.find((x) => x.location)?.location ?? "";
+  };
 
   const deploy = () => {
     if (!form || !k) return;
     if (form.mode === "unit") {
       if (!form.unitId) return toast("Pilih unit", "error");
       patch("units", form.unitId, { status: "deployed", contractId: k.id });
-      upsert("deployments", { id: uid(), date: form.date, contractId: k.id, unitId: form.unitId, type: "deploy", note: "Serah terima unit" });
+      upsert("deployments", { id: uid(), date: form.date, contractId: k.id, unitId: form.unitId, type: "deploy", note: "Serah terima unit", itemId: form.itemId, area: form.area.trim() });
       toast("Unit berhasil di-deploy");
     } else {
       if (!form.driverId) return toast("Pilih driver", "error");
       patch("drivers", form.driverId, { status: "assigned", contractId: k.id, unitId: form.unitId || undefined });
-      upsert("deployments", { id: uid(), date: form.date, contractId: k.id, unitId: form.unitId || undefined, driverId: form.driverId, type: "deploy", note: "Penempatan driver" });
+      upsert("deployments", { id: uid(), date: form.date, contractId: k.id, unitId: form.unitId || undefined, driverId: form.driverId, type: "deploy", note: "Penempatan driver", itemId: form.itemId, area: form.area.trim() });
       toast("Driver berhasil ditempatkan");
     }
     setForm(null);
@@ -86,7 +91,7 @@ export default function DeploymentPage() {
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} /></div>
                     {done < it.qty && (
-                      <Button size="sm" className="mt-2 w-full" icon={ArrowDownToLine} onClick={() => setForm({ mode: isDriver ? "driver" : "unit", itemType: it.unitType, unitId: "", driverId: "", date: todayISO() })}>
+                      <Button size="sm" className="mt-2 w-full" icon={ArrowDownToLine} onClick={() => setForm({ mode: isDriver ? "driver" : "unit", itemType: it.unitType, itemId: it.id, area: reqArea(it.kind ?? "unit", it.unitType), unitId: "", driverId: "", date: todayISO() })}>
                         {isDriver ? `Tempatkan ${it.unitType}` : `Deploy ${it.unitType}`}
                       </Button>
                     )}
@@ -140,11 +145,12 @@ export default function DeploymentPage() {
           ]} />
       </div>
 
-      <Modal open={!!form} onClose={() => setForm(null)} title={form?.mode === "driver" ? "Penempatan Driver" : `Deploy ${form?.itemType ?? ""}`}
+      <Modal open={!!form} onClose={() => setForm(null)} title={form?.mode === "driver" ? `Penempatan ${form?.itemType ?? ""}` : `Deploy ${form?.itemType ?? ""}`}
         footer={<><Button variant="secondary" onClick={() => setForm(null)}>Batal</Button><Button onClick={deploy}>Deploy</Button></>}>
         {form && (
           <div className="space-y-4">
             <Field label="Tanggal Serah Terima"><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
+            <Field label="Area Penempatan" hint="Tampil di Lampiran Kontrak"><Input value={form.area} placeholder="mis. Gudang Cakung, Jakarta Timur" onChange={(e) => setForm({ ...form, area: e.target.value })} /></Field>
             {form.mode === "unit" ? (
               <Field label="Unit Tersedia" required>
                 <Select value={form.unitId} placeholder="Pilih unit" onChange={(e) => setForm({ ...form, unitId: e.target.value })}

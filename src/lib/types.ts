@@ -258,6 +258,10 @@ export interface Deployment {
   driverId?: ID;
   type: "deploy" | "withdraw";
   note: string;
+  /** Item kontrak yang dipenuhi penempatan ini */
+  itemId?: ID;
+  /** Area / lokasi penempatan */
+  area?: string;
 }
 
 export interface OtherCost {
