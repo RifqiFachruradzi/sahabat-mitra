@@ -7,8 +7,8 @@ import { StatusBadge } from "@/components/status";
 import { AccountStatus, MissingEntity } from "@/components/AccountStatus";
 import { useStore } from "@/lib/store";
 import { useMyCustomer } from "@/lib/portal";
-import { UNIT_TYPES } from "@/lib/options";
-import { KIND_LABEL, KIND_OPTIONS, durationUnit } from "@/lib/kinds";
+import { UNIT_TYPES, unitTypeGroups } from "@/lib/options";
+import { KIND_LABEL, KIND_ORDER, KIND_OPTIONS, durationUnit } from "@/lib/kinds";
 import { useStaggerIn } from "@/lib/anim";
 import type { Deal, ItemKind, ProspectItem } from "@/lib/types";
 import { fmtDate, nextNo, todayISO, uid } from "@/lib/format";
@@ -87,7 +87,7 @@ export default function PortalPengajuan() {
                           const kind = e.target.value as ItemKind;
                           setItem(i, { kind, unitType: kind === "driver" ? "Driver" : it.unitType === "Driver" ? UNIT_TYPES[0] : it.unitType, duration: kind === "daily" ? 7 : it.kind === "daily" ? 12 : it.duration });
                         }} /></td>
-                        <td className="w-44 p-1.5">{it.kind === "driver" ? <div className="px-3 text-slate-400">Driver</div> : <Select value={it.unitType} options={UNIT_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => setItem(i, { unitType: e.target.value })} />}</td>
+                        <td className="w-44 p-1.5">{it.kind === "driver" ? <div className="px-3 text-slate-400">Driver</div> : <Select value={it.unitType} groups={unitTypeGroups(it.unitType)} onChange={(e) => setItem(i, { unitType: e.target.value })} />}</td>
                         <td className="p-1.5"><Input value={it.brand} placeholder={it.kind === "driver" ? "mis. SIM B1, pengalaman 3 thn" : "mis. Toyota Hiace"} onChange={(e) => setItem(i, { brand: e.target.value })} /></td>
                         <td className="p-1.5"><NumberInput value={it.qty} onChange={(v) => setItem(i, { qty: v })} /></td>
                         <td className="p-1.5"><div className="flex items-center gap-1"><NumberInput value={it.duration} onChange={(v) => setItem(i, { duration: v })} /><span className="text-xs text-slate-500">{durationUnit(it.kind)}</span></div></td>
@@ -99,7 +99,7 @@ export default function PortalPengajuan() {
                 </table>
               </div>
               <div className="flex flex-wrap gap-2 border-t border-slate-100 p-2">
-                {(["unit", "driver", "daily"] as ItemKind[]).map((k) => (
+                {KIND_ORDER.map((k) => (
                   <Button key={k} size="sm" variant="secondary" icon={Plus} onClick={() => setEdit({ ...edit, items: [...edit.items, blankItem(k)] })}>{KIND_LABEL[k]}</Button>
                 ))}
               </div>

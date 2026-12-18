@@ -4,7 +4,7 @@ import { CarFront, Pencil, Plus, Trash2, Wrench, CheckCircle2 } from "lucide-rea
 import { Button, DataTable, Field, IconButton, Input, Modal, NumberInput, PageHeader, Select, Stat, Tabs, toast, useConfirm } from "@/components/ui";
 import { StatusBadge } from "@/components/status";
 import { useLookup, useStore } from "@/lib/store";
-import { UNIT_TYPES } from "@/lib/options";
+import { UNIT_TYPES, unitTypeGroups } from "@/lib/options";
 import { useStaggerIn } from "@/lib/anim";
 import type { Unit, UnitStatus } from "@/lib/types";
 import { fmtIDR, fmtNum, uid } from "@/lib/format";
@@ -63,7 +63,7 @@ export default function UnitPage() {
         {edit && (
           <div className="grid grid-cols-2 gap-4">
             <Field label="No. Polisi" required><Input value={edit.plate} onChange={(e) => setEdit({ ...edit, plate: e.target.value.toUpperCase() })} /></Field>
-            <Field label="Tipe"><Select value={edit.type} options={UNIT_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => setEdit({ ...edit, type: e.target.value })} /></Field>
+            <Field label="Tipe"><Select value={edit.type} groups={unitTypeGroups(edit.type)} onChange={(e) => setEdit({ ...edit, type: e.target.value })} /></Field>
             <Field label="Merk"><Input value={edit.brand} onChange={(e) => setEdit({ ...edit, brand: e.target.value })} /></Field>
             <Field label="Model"><Input value={edit.model} onChange={(e) => setEdit({ ...edit, model: e.target.value })} /></Field>
             <Field label="Tahun"><NumberInput value={edit.year} onChange={(v) => setEdit({ ...edit, year: v })} /></Field>

@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status";
 import { Flow } from "@/components/Flow";
 import { ItemsEditor } from "@/components/ItemsEditor";
 import { useLookup, useStore } from "@/lib/store";
+import { UNIT_TYPES } from "@/lib/options";
 import { useQueryParam } from "@/lib/useQueryParam";
 import { useStaggerIn } from "@/lib/anim";
 import { costCalc } from "@/lib/ar";
@@ -39,7 +40,7 @@ export default function PenawaranPage() {
             const cs = costStructures.find((c) => c.dealId === d.id && c.itemId === it.id);
             return { id: uid(), kind: it.kind, unitType: it.unitType, qty: it.qty, months: it.duration, price: cs ? costCalc(cs).sellPrice : 0, sourceItemId: it.id };
           })
-        : [{ id: uid(), kind: "unit", unitType: "Pickup", qty: 1, months: 12, price: 0 }],
+        : [{ id: uid(), kind: "unit", unitType: UNIT_TYPES[0], qty: 1, months: 12, price: 0 }],
     };
   };
 

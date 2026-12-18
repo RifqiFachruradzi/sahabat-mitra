@@ -24,6 +24,22 @@ export function useOptions() {
   );
 }
 
-export const UNIT_TYPES = ["Pickup", "Box Truck", "Double Cabin 4x4", "MPV", "Sedan Eksekutif", "Minibus"];
+/** Kelompok & tipe unit rental */
+export const UNIT_TYPE_GROUPS: { label: string; types: string[] }[] = [
+  { label: "Passenger", types: ["Passenger", "Passenger (COP)", "EV - Passenger", "EV - Passenger (COP)"] },
+  { label: "Commercial car", types: ["Commercial car"] },
+  { label: "Blind van", types: ["Blind Van", "EV - Blind Van"] },
+  { label: "4x4", types: ["4x4"] },
+  { label: "Truck", types: ["Truck - Medium", "Truck - Medium (COP)", "Truck - Light", "Truck - Heavy", "Truck - Small", "EV - Truck"] },
+  { label: "Sepeda Motor", types: ["Sepeda Motor", "Sepeda Motor (COP)", "EV - Sepeda Motor"] },
+];
+export const UNIT_TYPES = UNIT_TYPE_GROUPS.flatMap((g) => g.types);
+
+/** Pilihan tipe unit berkelompok; nilai lama yang tidak ada di daftar tetap ditampilkan */
+export function unitTypeGroups(current?: string) {
+  const groups = UNIT_TYPE_GROUPS.map((g) => ({ label: g.label, options: g.types.map((t) => ({ value: t, label: t })) }));
+  if (current && !UNIT_TYPES.includes(current)) groups.push({ label: "Tipe lama", options: [{ value: current, label: current }] });
+  return groups;
+}
 
 export { UNIT_PRICE_REF, defaultUnitCost, defaultDriverCost } from "./vehicle";

@@ -1,7 +1,7 @@
 "use client";
 import { Plus, Trash2 } from "lucide-react";
 import { Button, IconButton, NumberInput, Select } from "./ui";
-import { UNIT_TYPES } from "@/lib/options";
+import { UNIT_TYPES, unitTypeGroups } from "@/lib/options";
 import { KIND_OPTIONS, durationUnit } from "@/lib/kinds";
 import type { ItemKind } from "@/lib/types";
 import { fmtIDR, uid } from "@/lib/format";
@@ -59,7 +59,7 @@ export function ItemsEditor<T extends EditableItem>({
                 </td>
                 <td className="px-3 py-1.5">
                   {kind === "driver" ? <div className="px-3 text-slate-400">Driver</div>
-                    : <Select value={it.unitType} options={UNIT_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => set(i, { unitType: e.target.value } as Partial<T>)} />}
+                    : <Select value={it.unitType} groups={unitTypeGroups(it.unitType)} onChange={(e) => set(i, { unitType: e.target.value } as Partial<T>)} />}
                 </td>
                 <td className="px-3 py-1.5"><NumberInput value={it.qty} onChange={(v) => set(i, { qty: v } as Partial<T>)} /></td>
                 <td className="px-3 py-1.5">

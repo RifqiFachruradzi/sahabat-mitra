@@ -4,7 +4,7 @@ import { Calculator, Car, Pencil, Plus, Trash2, UserRound, Wand2 } from "lucide-
 import { Badge, Button, Card, DataTable, Field, IconButton, Input, Modal, NumberInput, PageHeader, Select, Tabs, toast } from "@/components/ui";
 import { Flow } from "@/components/Flow";
 import { useLookup, useStore } from "@/lib/store";
-import { UNIT_TYPES, defaultDriverCost, defaultUnitCost } from "@/lib/options";
+import { unitTypeGroups, defaultDriverCost, defaultUnitCost } from "@/lib/options";
 import { KIND_LABEL, durationUnit } from "@/lib/kinds";
 import { useQueryParam } from "@/lib/useQueryParam";
 import { useStaggerIn } from "@/lib/anim";
@@ -170,7 +170,7 @@ export default function CostStructurePage() {
             <div className="space-y-5">
               <Section icon={Car} title="Data Kendaraan">
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <Field label="Type"><Select value={u.unitType} options={UNIT_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => setU({ unitType: e.target.value })} /></Field>
+                  <Field label="Type"><Select value={u.unitType} groups={unitTypeGroups(u.unitType)} onChange={(e) => setU({ unitType: e.target.value })} /></Field>
                   <Field label="Merk"><Input value={u.brand} onChange={(e) => setU({ brand: e.target.value })} /></Field>
                   <Field label="Model"><Input value={u.model} onChange={(e) => setU({ model: e.target.value })} /></Field>
                   <Field label="Tahun Kendaraan"><NumberInput value={u.year} onChange={(v) => setU({ year: Math.round(v) })} /></Field>
@@ -246,7 +246,7 @@ export default function CostStructurePage() {
                 </div>
               </Section>
             </div>
-            <Section title="Ringkasan Harga Jasa Driver (per orang)">
+            <Section title="Ringkasan Harga Driver (per orang)">
               <Breakdown rows={dc.components} cost={dc.cost} margin={dc.margin} marginPct={edit.marginPct} price={dc.price} />
               {editItem && <div className="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
                 Total {editItem.qty} driver × {editItem.duration} bln: <b>{fmtIDR(editItem.qty * editItem.duration * dc.price)}</b>

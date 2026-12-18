@@ -50,7 +50,7 @@ export function buildSeed(): DataState {
     id: "deal-1", no: docNo("PRS", dPengajuan), customerId: customer.id, title: "Armada pickup distribusi + driver",
     estValue: 0, stage: "won", date: dPengajuan, owner: "Andi (Sales)", note: "Contoh alur lengkap",
     items: [
-      { id: "pi-1", kind: "unit", unitType: "Pickup", brand: "Mitsubishi L300", qty: 2, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "" },
+      { id: "pi-1", kind: "unit", unitType: "Commercial car", brand: "Mitsubishi L300", qty: 2, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "" },
       { id: "pi-2", kind: "driver", unitType: "Driver", brand: "", qty: 1, duration: 12, location: "Gudang Cakung, Jakarta Timur", note: "SIM B1 Umum" },
     ],
     reviewNote: "Unit & driver tersedia, lanjut cost structure", reviewedAt: dReview,
@@ -64,7 +64,7 @@ export function buildSeed(): DataState {
 
   // 3. Cost structure per item
   const costStructures: CostStructure[] = [
-    { id: "cs-1", no: "CST/" + ym(dCost) + "/0001", dealId: deal.id, itemId: "pi-1", kind: "unit", date: dCost, marginPct: 15, note: "", unit: defaultUnitCost("Pickup", Number(dCost.slice(0, 4))) },
+    { id: "cs-1", no: "CST/" + ym(dCost) + "/0001", dealId: deal.id, itemId: "pi-1", kind: "unit", date: dCost, marginPct: 15, note: "", unit: defaultUnitCost("Commercial car", Number(dCost.slice(0, 4))) },
     { id: "cs-2", no: "CST/" + ym(dCost) + "/0002", dealId: deal.id, itemId: "pi-2", kind: "driver", date: dCost, marginPct: 12, note: "", driver: defaultDriverCost(customer.termDays) },
   ];
   const pUnit = costCalc(costStructures[0]).sellPrice;
@@ -75,7 +75,7 @@ export function buildSeed(): DataState {
     id: "q-1", no: docNo("QUO", dQuo), dealId: deal.id, customerId: customer.id, date: dQuo, validUntil: addDays(dQuo, 30),
     status: "accepted", note: "Harga belum termasuk PPN 11%",
     items: [
-      { id: "qi-1", kind: "unit", unitType: "Pickup", qty: 2, months: 12, price: pUnit, sourceItemId: "pi-1" },
+      { id: "qi-1", kind: "unit", unitType: "Commercial car", qty: 2, months: 12, price: pUnit, sourceItemId: "pi-1" },
       { id: "qi-2", kind: "driver", unitType: "Driver", qty: 1, months: 12, price: pDriver, sourceItemId: "pi-2" },
     ],
   };
@@ -87,15 +87,15 @@ export function buildSeed(): DataState {
     startDate: start, endDate: addDays(addMonths(start, 12), -1), termDays: customer.termDays, status: "active",
     note: "Sewa 12 bulan, tagihan bulanan di awal periode",
     items: [
-      { id: "ci-1", kind: "unit", unitType: "Pickup", qty: 2, price: pUnit },
+      { id: "ci-1", kind: "unit", unitType: "Commercial car", qty: 2, price: pUnit },
       { id: "ci-2", kind: "driver", unitType: "Driver", qty: 1, price: pDriver },
     ],
   };
 
   // 6. Deploy unit & driver
   const units: Unit[] = [
-    { id: "unit-1", plate: "B 9101 KJA", type: "Pickup", brand: "Mitsubishi", model: "L300", year: Number(start.slice(0, 4)), status: "deployed", contractId: contract.id, bookValue: 183_000_000 },
-    { id: "unit-2", plate: "B 9102 KJA", type: "Pickup", brand: "Mitsubishi", model: "L300", year: Number(start.slice(0, 4)), status: "deployed", contractId: contract.id, bookValue: 183_000_000 },
+    { id: "unit-1", plate: "B 9101 KJA", type: "Commercial car", brand: "Mitsubishi", model: "L300", year: Number(start.slice(0, 4)), status: "deployed", contractId: contract.id, bookValue: 183_000_000 },
+    { id: "unit-2", plate: "B 9102 KJA", type: "Commercial car", brand: "Mitsubishi", model: "L300", year: Number(start.slice(0, 4)), status: "deployed", contractId: contract.id, bookValue: 183_000_000 },
   ];
   const drivers: Driver[] = [
     { id: "drv-1", code: "DRV-001", name: "Ahmad Fauzi", nik: "3174010101900001", licenseType: "B1 Umum", licenseExpiry: addMonths(monthStart, 24), phone: "081230000001", status: "assigned", contractId: contract.id, unitId: "unit-1", monthlyRate: 6_500_000 },

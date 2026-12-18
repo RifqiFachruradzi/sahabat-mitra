@@ -415,22 +415,28 @@ export function NumberInput({
     />
   );
 }
+type Opt = { value: string; label: string };
 export function Select({
-  options,
+  options = [],
+  groups,
   placeholder,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & {
-  options: { value: string; label: string }[];
+  options?: Opt[];
+  /** Pilihan berkelompok; kelompok dengan satu pilihan bernama sama ditampilkan tanpa judul kelompok */
+  groups?: { label: string; options: Opt[] }[];
   placeholder?: string;
 }) {
+  const opt = (o: Opt) => <option key={o.value} value={o.value}>{o.label}</option>;
   return (
     <select {...props} className={clsx(inputCls, "pr-8", props.className)}>
       {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
+      {options.map(opt)}
+      {groups?.map((g) =>
+        g.options.length === 1 && g.options[0].label.toLowerCase() === g.label.toLowerCase()
+          ? opt(g.options[0])
+          : <optgroup key={g.label} label={g.label}>{g.options.map(opt)}</optgroup>,
+      )}
     </select>
   );
 }

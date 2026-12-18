@@ -115,7 +115,7 @@ export default function DeploymentPage() {
                 {looseDrivers.map((d) => (
                   <tr key={d.id} className="border-t border-slate-100 bg-slate-50">
                     <td className="p-3 text-xs text-slate-400">Tanpa unit</td>
-                    <td className="p-3">Jasa Driver</td>
+                    <td className="p-3">Driver</td>
                     <td className="p-3"><span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5 text-slate-400" />{d.name}</span></td>
                     <td className="p-3">{fmtDate([...deployments].reverse().find((x) => x.driverId === d.id && x.type === "deploy")?.date)}</td>
                     <td className="p-3 text-right"><IconButton icon={Undo2} title="Tarik driver" tone="amber" onClick={() => withdrawDriver(d.id)} /></td>

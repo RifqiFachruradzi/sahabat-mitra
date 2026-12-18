@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status";
 import { Flow } from "@/components/Flow";
 import { ItemsEditor } from "@/components/ItemsEditor";
 import { useInvoiceViews, useLookup, useStore } from "@/lib/store";
+import { UNIT_TYPES } from "@/lib/options";
 import { useOptions } from "@/lib/options";
 import { useQueryParam } from "@/lib/useQueryParam";
 import { useStaggerIn } from "@/lib/anim";
@@ -37,7 +38,7 @@ export default function KontrakPage() {
       startDate: start, endDate: addDays(addMonths(start, months), -1), termDays: c?.termDays ?? 30, status: "draft", note: "",
       items: q
         ? q.items.map((i) => ({ id: uid(), kind: i.kind ?? "unit", unitType: i.unitType, qty: i.qty, price: i.price, withDriver: i.withDriver, days: i.kind === "daily" ? i.months : undefined }))
-        : [{ id: uid(), kind: "unit", unitType: "Pickup", qty: 1, price: 0 }],
+        : [{ id: uid(), kind: "unit", unitType: UNIT_TYPES[0], qty: 1, price: 0 }],
     };
   };
 
